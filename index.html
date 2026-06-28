@@ -1,0 +1,2818 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Brand Operations Support Portal</title>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            brandDark: '#0b0f19',
+            brandDarker: '#070a13',
+            brandSlate: '#1e293b',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+  </style>
+</head>
+<body class="bg-brandDark text-slate-100 min-h-screen font-sans antialiased overflow-x-hidden selection:bg-indigo-500 selection:text-white">
+
+  <!-- Glow Background Effects -->
+  <div class="absolute top-0 left-1/4 w-96 h-96 bg-indigo-600/10 rounded-full blur-[120px] pointer-events-none"></div>
+  <div class="absolute top-1/3 right-1/4 w-[400px] h-[400px] bg-emerald-600/10 rounded-full blur-[150px] pointer-events-none"></div>
+  <div class="absolute bottom-10 left-10 w-80 h-80 bg-violet-600/10 rounded-full blur-[100px] pointer-events-none"></div>
+
+  <!-- Header & Navigation Bar -->
+  <nav class="sticky top-0 bg-slate-950/80 backdrop-blur-md border-b border-slate-800/80 z-30 shadow-md">
+    <div class="max-w-[1400px] mx-auto px-4 py-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <!-- App Identity -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-500 to-violet-600 flex items-center justify-center text-white font-extrabold shadow-lg shadow-indigo-500/20">
+          O2
+        </div>
+        <div>
+          <h1 class="text-lg font-bold tracking-tight text-white flex items-center gap-2">
+            Operations & Tech Support Portal
+          </h1>
+          <p class="text-xs text-slate-400">Brand & Task Responsibility Form</p>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs (Role Switcher) -->
+      <div class="flex items-center bg-slate-900 border border-slate-800 p-1 rounded-xl shadow-inner">
+        <button id="nav-btn-user" onclick="switchRole('user')" class="flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-lg transition-all duration-150 bg-indigo-500 text-white shadow-sm">
+          <i data-lucide="user" class="w-3.5 h-3.5"></i>
+          <span>User Portal</span>
+        </button>
+        <button id="nav-btn-admin" onclick="switchRole('admin')" class="flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-lg transition-all duration-150 text-slate-400 hover:text-slate-200">
+          <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+          <span>Admin Panel</span>
+          <span id="admin-badge-count" class="hidden px-1.5 py-0.5 text-[9px] bg-amber-500 text-slate-950 rounded-full font-bold animate-pulse">0</span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- App Body Container -->
+  <main class="max-w-[1400px] mx-auto px-4 py-8 relative z-10">
+    
+    <!-- Toast notification overlay -->
+    <div id="toast-container" class="fixed bottom-5 right-5 flex flex-col gap-2 z-50 pointer-events-none"></div>
+
+    <!-- ========================================== -->
+    <!-- USER PORTAL SCREEN -->
+    <!-- ========================================== -->
+    <div id="screen-user" class="space-y-8">
+      
+      <!-- User View Sub-tabs -->
+      <div class="flex border-b border-slate-800/80 pb-0.5">
+        <button id="user-subtab-new" onclick="switchUserSubTab('new')" class="px-5 py-3 text-sm font-semibold border-b-2 border-indigo-500 text-indigo-400 flex items-center gap-2 transition-all duration-150">
+          <i data-lucide="plus-circle" class="w-4 h-4"></i>
+          <span>Submit Support Query</span>
+        </button>
+        <button id="user-subtab-track" onclick="switchUserSubTab('track')" class="px-5 py-3 text-sm font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center gap-2 transition-all duration-150">
+          <i data-lucide="activity" class="w-4 h-4"></i>
+          <span>Track Status</span>
+          <span id="user-queries-count" class="px-1.5 py-0.5 text-[10px] bg-slate-800 text-slate-400 rounded-full font-semibold">0</span>
+        </button>
+      </div>
+
+      <!-- Tab: Submit New Query Form -->
+      <div id="user-panel-new" class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        
+        <!-- Left: Info card on dependent fields -->
+        <div class="lg:col-span-1 space-y-6">
+          <div class="bg-brandDarker/50 backdrop-blur-md border border-slate-800/80 rounded-2xl p-6 shadow-xl space-y-4">
+            <h3 class="text-md font-bold text-white flex items-center gap-2">
+              <i data-lucide="help-circle" class="w-5 h-5 text-indigo-400"></i>
+              Query Requirements
+            </h3>
+            <p class="text-xs text-slate-400 leading-relaxed">
+              Our operations require specific details based on the brand and query type selected. 
+            </p>
+            <div class="border-t border-slate-800/60 pt-4 space-y-3">
+              <div class="flex items-start gap-2.5 text-xs text-slate-300">
+                <span class="w-1.5 h-1.5 bg-emerald-500 rounded-full mt-1.5"></span>
+                <p><strong>Godrej / Xiaomi:</strong> Model Updation requires a Sticker Photo.</p>
+              </div>
+              <div class="flex items-start gap-2.5 text-xs text-slate-300">
+                <span class="w-1.5 h-1.5 bg-emerald-500 rounded-full mt-1.5"></span>
+                <p><strong>Havells:</strong> Model Updation requires Sticker Photo, Product Details, Tonnage, and Star rating.</p>
+              </div>
+              <div class="flex items-start gap-2.5 text-xs text-slate-300">
+                <span class="w-1.5 h-1.5 bg-emerald-500 rounded-full mt-1.5"></span>
+                <p><strong>DOP/Serial Changes:</strong> Most brands require uploading the Invoice Copy.</p>
+              </div>
+              <div class="flex items-start gap-2.5 text-xs text-slate-300">
+                <span class="w-1.5 h-1.5 bg-emerald-500 rounded-full mt-1.5"></span>
+                <p><strong>OTP Issues:</strong> Requires entering your registered Mobile Number & PAN.</p>
+              </div>
+            </div>
+            <div class="p-3.5 bg-indigo-500/5 border border-indigo-500/10 rounded-xl">
+              <span class="block text-[11px] font-semibold text-indigo-400 uppercase tracking-wider mb-1">Auto Routing</span>
+              <p class="text-[10px] text-slate-400 leading-relaxed">
+                Tickets are routed automatically to Operations or Technical departments based on support type.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Support Request Form -->
+        <div class="lg:col-span-2 space-y-4">
+          <!-- Edit Draft Warning Banner -->
+          <div id="user-edit-draft-banner" class="hidden p-4 bg-amber-500/10 border border-amber-500/20 text-amber-400 rounded-xl text-xs flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <i data-lucide="edit-3" class="w-4 h-4 text-amber-500"></i>
+              <span>Editing Draft: <strong id="user-editing-draft-id">TKT-xxxxx</strong></span>
+            </div>
+            <button type="button" onclick="cancelEditingDraft('user')" class="px-2 py-1 text-[10px] font-bold text-red-400 hover:bg-red-500/10 border border-red-500/20 rounded-md transition-colors">
+              Cancel Edit
+            </button>
+          </div>
+          <form id="support-query-form" onsubmit="handleQuerySubmit(event)" class="bg-brandDarker/50 backdrop-blur-md border border-slate-800/80 rounded-2xl p-6 md:p-8 shadow-xl space-y-6">
+            
+            <h2 class="text-xl font-bold text-white border-b border-slate-800/60 pb-3">New Support Request Form</h2>
+            
+            <!-- Row 1: Brand & Query Type Dependent Dropdowns -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+              
+              <!-- Brand Dropdown -->
+              <div class="space-y-2">
+                <label for="form-brand" class="block text-xs font-semibold text-slate-400 uppercase tracking-wider">Select Brand</label>
+                <select id="form-brand" onchange="onBrandChange()" required
+                        class="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-3 text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all">
+                  <!-- Loaded via JS -->
+                </select>
+              </div>
+
+              <!-- Query Type Dropdown (Dependent) -->
+              <div class="space-y-2">
+                <label for="form-task" class="block text-xs font-semibold text-slate-400 uppercase tracking-wider">Query Type</label>
+                <select id="form-task" onchange="onTaskChange()" required disabled
+                        class="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-3 text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all disabled:opacity-50 disabled:cursor-not-allowed">
+                  <option value="" disabled selected>Select a brand first...</option>
+                </select>
+              </div>
+
+            </div>
+
+            <!-- Brand Warning Placeholder -->
+            <div id="brand-warning" class="hidden p-4 bg-amber-500/10 border border-amber-500/20 text-amber-400 rounded-xl text-xs flex gap-2">
+              <i data-lucide="alert-triangle" class="w-4 h-4 flex-shrink-0"></i>
+              <span>No active support tasks mapped for this brand. Select another brand or contact admin.</span>
+            </div>
+
+            <!-- Dynamic Fields Container (Fills based on Brand + Query requirements) -->
+            <div id="dynamic-fields-container" class="hidden p-5 bg-indigo-500/5 border border-indigo-500/10 rounded-2xl space-y-4">
+              <h3 class="text-xs font-bold text-indigo-400 uppercase tracking-wider flex items-center gap-1.5">
+                <i data-lucide="file-text" class="w-4 h-4"></i>
+                Required Information for Verification
+              </h3>
+              <div id="dynamic-fields-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Dynamically generated fields go here -->
+              </div>
+            </div>
+
+            <!-- Standard Fields (Always Present) -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5 border-t border-slate-800/60 pt-6">
+              
+              <!-- Customer Name -->
+              <div class="space-y-2">
+                <label for="form-user-name" class="block text-xs font-semibold text-slate-400 uppercase tracking-wider">Your Name</label>
+                <input type="text" id="form-user-name" required placeholder="e.g. Rajan Patel"
+                       class="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-3 text-sm text-slate-100 placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all">
+              </div>
+
+              <!-- Customer Phone -->
+              <div class="space-y-2">
+                <label for="form-user-phone" class="block text-xs font-semibold text-slate-400 uppercase tracking-wider">Contact Number</label>
+                <input type="tel" id="form-user-phone" required placeholder="10-digit mobile number" pattern="[0-9]{10}"
+                       class="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-3 text-sm text-slate-100 placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all">
+              </div>
+
+            </div>
+
+            <!-- Problem Description -->
+            <div class="space-y-2">
+              <label for="form-description" class="block text-xs font-semibold text-slate-400 uppercase tracking-wider">Query Description</label>
+              <textarea id="form-description" rows="3" required placeholder="Describe the issue in detail..."
+                        class="w-full bg-slate-900 border border-slate-800 rounded-xl p-4 text-sm text-slate-100 placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all"></textarea>
+            </div>
+
+            <!-- Actions Buttons -->
+            <div class="flex flex-col sm:flex-row justify-end gap-3 pt-2">
+              <button type="button" onclick="saveAsDraft('user')" class="w-full sm:w-auto px-6 py-3.5 bg-slate-900 hover:bg-slate-800 border border-slate-700/60 hover:border-slate-600 text-slate-300 hover:text-white font-semibold text-sm rounded-xl transition-all duration-150 flex items-center justify-center gap-2">
+                <i data-lucide="file-edit" class="w-4 h-4 text-amber-500"></i>
+                <span>Save as Draft</span>
+              </button>
+              <button type="submit" class="w-full sm:w-auto bg-gradient-to-r from-indigo-500 to-violet-600 hover:from-indigo-600 hover:to-violet-700 text-white font-semibold text-sm px-8 py-3.5 rounded-xl shadow-lg shadow-indigo-500/10 hover:shadow-indigo-500/20 active:scale-[0.98] transition-all flex items-center justify-center gap-2">
+                <i data-lucide="send" class="w-4 h-4"></i>
+                <span>Submit Query Request</span>
+              </button>
+            </div>
+
+          </form>
+        </div>
+
+      </div>
+
+      <!-- Tab: Track Queries List -->
+      <div id="user-panel-track" class="space-y-6 hidden">
+        
+        <div class="flex justify-between items-center">
+          <h2 class="text-xl font-bold text-white">Your Query Tickets</h2>
+          <span class="text-xs text-slate-400">Updates dynamically when support team takes action</span>
+        </div>
+
+        <div id="user-queries-list-container" class="space-y-4">
+          <!-- Populated by JS -->
+        </div>
+
+        <div id="user-queries-empty" class="hidden text-center py-16 bg-brandDarker/50 border border-dashed border-slate-800 rounded-2xl">
+          <i data-lucide="ticket" class="w-12 h-12 mx-auto text-slate-600 mb-3"></i>
+          <h3 class="text-md font-semibold text-white">No query tickets found</h3>
+          <p class="text-xs text-slate-400 mt-1 max-w-sm mx-auto">You have not submitted any queries yet. Head over to the support tab to submit your first ticket.</p>
+          <button onclick="switchUserSubTab('new')" class="mt-4 px-4 py-2 text-xs font-semibold text-indigo-400 bg-indigo-500/10 border border-indigo-500/20 hover:bg-indigo-500/20 rounded-lg transition-colors">
+            Create Support Query
+          </button>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- ========================================== -->
+    <!-- ADMIN PANEL SCREEN -->
+    <!-- ========================================== -->
+    <div id="screen-admin" class="space-y-6 hidden">
+      <!-- Admin Top Card -->
+      <div class="bg-gradient-to-r from-slate-900 to-indigo-950/40 border border-slate-800/80 rounded-2xl p-6 shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <span class="px-2.5 py-1 text-[10px] font-bold tracking-wider text-indigo-400 bg-indigo-500/10 border border-indigo-500/20 rounded-full uppercase">Ops & Support Admin</span>
+          <h2 class="text-2xl font-extrabold text-white mt-2">Support Operations Center</h2>
+          <p class="text-xs text-slate-400 mt-1">Review user verification documents, inspect requirement fields, and log offline tickets.</p>
+        </div>
+        <div class="flex gap-3">
+          <button onclick="resetPortalDatabase()" class="flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-red-400 bg-red-500/10 border border-red-500/20 hover:bg-red-500/20 rounded-xl transition-all">
+            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            Reset Demo DB
+          </button>
+          <button onclick="logoutAdmin()" class="flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-400 bg-slate-900 border border-slate-800 hover:border-slate-750 hover:text-white rounded-xl transition-all shadow-md">
+            <i data-lucide="log-out" class="w-3.5 h-3.5 text-red-400"></i>
+            <span>Sign Out (<span id="admin-user-display" class="font-bold text-indigo-400">admin</span>)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Admin View Sub-tabs -->
+      <div class="flex border-b border-slate-800/80 pb-0.5">
+        <button id="admin-subtab-queue" onclick="switchAdminSubTab('queue')" class="px-5 py-3 text-sm font-semibold border-b-2 border-indigo-500 text-indigo-400 flex items-center gap-2 transition-all duration-150">
+          <i data-lucide="list" class="w-4 h-4"></i>
+          <span>Support Queue</span>
+          <span id="admin-queue-badge-count" class="px-1.5 py-0.5 text-[10px] bg-slate-800 text-slate-400 rounded-full font-semibold">0</span>
+        </button>
+        <button id="admin-subtab-offline" onclick="switchAdminSubTab('offline')" class="px-5 py-3 text-sm font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center gap-2 transition-all duration-150">
+          <i data-lucide="plus-square" class="w-4 h-4"></i>
+          <span>Log Offline Ticket</span>
+        </button>
+        <button id="admin-subtab-manage" onclick="switchAdminSubTab('manage')" class="hidden px-5 py-3 text-sm font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center gap-2 transition-all duration-150">
+          <i data-lucide="users" class="w-4 h-4"></i>
+          <span>Manage Admins</span>
+        </button>
+      </div>
+
+      <!-- Admin Panel: Queue Tab -->
+      <div id="admin-panel-queue" class="space-y-6">
+        <!-- Admin Filters & Table -->
+        <div class="bg-brandDarker/50 backdrop-blur-md border border-slate-800/80 rounded-2xl overflow-hidden shadow-2xl">
+          
+          <!-- Table Header Control Bar -->
+          <div class="p-4 border-b border-slate-800 bg-slate-950/40 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs font-bold text-slate-400 uppercase tracking-wider mr-2">Filters:</span>
+              <button onclick="filterAdminTable('all')" id="admin-filter-all" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-indigo-500 text-white transition-colors">All</button>
+              <button onclick="filterAdminTable('Checking')" id="admin-filter-Checking" class="px-3 py-1.5 text-xs font-semibold rounded-lg text-slate-400 hover:text-slate-200 transition-colors">Checking</button>
+              <button onclick="filterAdminTable('Shared with Tech Team')" id="admin-filter-tech" class="px-3 py-1.5 text-xs font-semibold rounded-lg text-slate-400 hover:text-slate-200 transition-colors">Shared with Tech</button>
+              <button onclick="filterAdminTable('Shared with Ops Team')" id="admin-filter-ops" class="px-3 py-1.5 text-xs font-semibold rounded-lg text-slate-400 hover:text-slate-200 transition-colors">Shared with Ops</button>
+              <button onclick="filterAdminTable('Completed')" id="admin-filter-Completed" class="px-3 py-1.5 text-xs font-semibold rounded-lg text-slate-400 hover:text-slate-200 transition-colors">Completed</button>
+              <button onclick="filterAdminTable('Draft')" id="admin-filter-Draft" class="px-3 py-1.5 text-xs font-semibold rounded-lg text-slate-400 hover:text-slate-200 transition-colors">Drafts</button>
+            </div>
+            <div class="text-xs text-slate-400">
+              Total Queue: <span id="admin-queue-count" class="font-bold text-white">0</span> queries
+            </div>
+          </div>
+
+          <!-- Admin Table Grid -->
+          <div class="overflow-x-auto w-full">
+            <table class="w-full text-left border-collapse" id="admin-table">
+              <thead>
+                <tr class="bg-slate-950/60 border-b border-slate-800 text-xs font-bold uppercase tracking-wider text-slate-400">
+                  <th class="p-4">Ticket ID</th>
+                  <th class="p-4">Brand</th>
+                  <th class="p-4">Query Type</th>
+                  <th class="p-4">Customer Details</th>
+                  <th class="p-4">Attachments</th>
+                  <th class="p-4">Submitted</th>
+                  <th class="p-4">Status</th>
+                  <th class="p-4 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-800/50 text-sm" id="admin-table-body">
+                <!-- Loaded dynamically -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Admin Empty State -->
+          <div id="admin-table-empty" class="hidden text-center py-16">
+            <i data-lucide="inbox" class="w-12 h-12 mx-auto text-slate-700 mb-3"></i>
+            <h3 class="text-md font-semibold text-white">No queries in support queue</h3>
+            <p class="text-xs text-slate-400 mt-1 max-w-sm mx-auto">No tickets match this filter. When users submit queries, they will appear here in real-time.</p>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Admin Panel: Log Offline Ticket Tab -->
+      <div id="admin-panel-offline" class="space-y-6 hidden">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          
+          <!-- Left Info Panel -->
+          <div class="space-y-6">
+            <div class="bg-brandDarker/30 border border-slate-800/80 rounded-2xl p-6 space-y-4">
+              <h3 class="text-sm font-bold text-white uppercase tracking-wider">Log Offline Tickets</h3>
+              <p class="text-xs text-slate-400 leading-relaxed">
+                Log customer requests received via offline channels such as **WhatsApp**, **Slack**, **Email**, or phone.
+              </p>
+              <div class="space-y-3 pt-2">
+                <div class="flex items-start gap-2.5 text-xs text-slate-300">
+                  <span class="w-1.5 h-1.5 bg-indigo-500 rounded-full mt-1.5"></span>
+                  <p><strong>Draft Support:</strong> If validation details are missing, save as draft to continue later.</p>
+                </div>
+                <div class="flex items-start gap-2.5 text-xs text-slate-300">
+                  <span class="w-1.5 h-1.5 bg-indigo-500 rounded-full mt-1.5"></span>
+                  <p><strong>Custom Status:</strong> Choose the initial workflow step immediately upon submission.</p>
+                </div>
+              </div>
+            </div>
+            
+            <div class="p-4 bg-amber-500/10 border border-amber-500/20 rounded-xl hidden" id="admin-edit-draft-banner">
+              <div class="flex items-center justify-between">
+                <div>
+                  <span class="block text-[10px] font-bold text-amber-500 uppercase tracking-wider">Editing Offline Draft</span>
+                  <span id="admin-editing-draft-id" class="text-xs font-semibold text-slate-300">TKT-xxxxx</span>
+                </div>
+                <button type="button" onclick="cancelEditingDraft('admin')" class="px-2 py-1 text-[10px] font-bold text-red-400 hover:bg-red-500/10 border border-red-500/20 rounded-md transition-colors">Cancel</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Support Request Form -->
+          <div class="lg:col-span-2">
+            <form id="admin-offline-form" onsubmit="handleAdminOfflineSubmit(event)" class="bg-brandDarker/50 backdrop-blur-md border border-slate-800/80 rounded-2xl p-6 md:p-8 shadow-xl space-y-6">
+              
+              <h2 class="text-xl font-bold text-white border-b border-slate-800/60 pb-3" id="admin-form-title">Log New Offline Ticket</h2>
+              
+              <!-- Row 1: Brand & Query Type Dependent Dropdowns -->
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div class="space-y-2">
+                  <label for="admin-form-brand" class="block text-xs font-semibold text-slate-400 uppercase tracking-wider">Select Brand</label>
+                  <select id="admin-form-brand" onchange="onAdminBrandChange()" required
+                          class="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-3 text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all">
+                    <!-- Loaded via JS -->
+                  </select>
+                </div>
+
+                <div class="space-y-2">
+                  <label for="admin-form-task" class="block text-xs font-semibold text-slate-400 uppercase tracking-wider">Query Type</label>
+                  <select id="admin-form-task" onchange="onAdminTaskChange()" required disabled
+                          class="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-3 text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all disabled:opacity-50 disabled:cursor-not-allowed">
+                    <option value="" disabled selected>Select a brand first...</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Brand Warning Placeholder -->
+              <div id="admin-brand-warning" class="hidden p-4 bg-amber-500/10 border border-amber-500/20 text-amber-400 rounded-xl text-xs flex gap-2">
+                <i data-lucide="alert-triangle" class="w-4 h-4 flex-shrink-0"></i>
+                <span>No active support tasks mapped for this brand.</span>
+              </div>
+
+              <!-- Dynamic Fields Container -->
+              <div id="admin-dynamic-fields-container" class="hidden p-5 bg-indigo-500/5 border border-indigo-500/10 rounded-2xl space-y-4">
+                <h3 class="text-xs font-bold text-indigo-400 uppercase tracking-wider flex items-center gap-1.5">
+                  <i data-lucide="file-text" class="w-4 h-4"></i>
+                  Required Information for Verification
+                </h3>
+                <div id="admin-dynamic-fields-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <!-- Dynamically generated fields go here -->
+                </div>
+              </div>
+
+              <!-- Standard Fields -->
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-5 border-t border-slate-800/60 pt-6">
+                <div class="space-y-2">
+                  <label for="admin-form-user-name" class="block text-xs font-semibold text-slate-400 uppercase tracking-wider">Customer Name</label>
+                  <input type="text" id="admin-form-user-name" required placeholder="e.g. Rajan Patel"
+                         class="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-3 text-sm text-slate-100 placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all">
+                </div>
+
+                <div class="space-y-2">
+                  <label for="admin-form-user-phone" class="block text-xs font-semibold text-slate-400 uppercase tracking-wider">Contact Number</label>
+                  <input type="tel" id="admin-form-user-phone" required placeholder="10-digit mobile number" pattern="[0-9]{10}"
+                         class="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-3 text-sm text-slate-100 placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all">
+                </div>
+              </div>
+
+              <!-- Admin Specific Settings -->
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-5 border-t border-slate-800/60 pt-6">
+                <div class="space-y-2">
+                  <label for="admin-form-channel" class="block text-xs font-semibold text-slate-400 uppercase tracking-wider">Ticket Source Channel</label>
+                  <select id="admin-form-channel" required
+                          class="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-3 text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all">
+                    <option value="WhatsApp" selected>WhatsApp</option>
+                    <option value="Slack">Slack</option>
+                    <option value="Offline / Phone">Offline / Phone</option>
+                    <option value="Email">Email</option>
+                  </select>
+                </div>
+
+                <div class="space-y-2">
+                  <label for="admin-form-status" class="block text-xs font-semibold text-slate-400 uppercase tracking-wider">Set Initial Status</label>
+                  <select id="admin-form-status" required
+                          class="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-3 text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all">
+                    <option value="Checking" selected>Checking</option>
+                    <option value="Shared with Tech Team">Shared with Tech Team</option>
+                    <option value="Shared with Ops Team">Shared with Ops Team</option>
+                    <option value="Completed">Completed</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Description -->
+              <div class="space-y-2">
+                <label for="admin-form-description" class="block text-xs font-semibold text-slate-400 uppercase tracking-wider">Description / Notes</label>
+                <textarea id="admin-form-description" rows="3" required placeholder="Enter description or reference logs..."
+                          class="w-full bg-slate-900 border border-slate-800 rounded-xl p-4 text-sm text-slate-100 placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all"></textarea>
+              </div>
+
+              <!-- Action Buttons -->
+              <div class="flex flex-col sm:flex-row justify-end gap-3 pt-2">
+                <button type="button" onclick="saveAsDraft('admin')" class="w-full sm:w-auto px-6 py-3.5 bg-slate-900 hover:bg-slate-800 border border-slate-700/60 hover:border-slate-600 text-slate-300 hover:text-white font-semibold text-sm rounded-xl transition-all duration-150 flex items-center justify-center gap-2">
+                  <i data-lucide="file-edit" class="w-4 h-4 text-amber-500"></i>
+                  <span>Save as Draft</span>
+                </button>
+                <button type="submit" class="w-full sm:w-auto bg-gradient-to-r from-indigo-500 to-violet-600 hover:from-indigo-600 hover:to-violet-700 text-white font-semibold text-sm px-8 py-3.5 rounded-xl shadow-lg shadow-indigo-500/10 hover:shadow-indigo-500/20 active:scale-[0.98] transition-all flex items-center justify-center gap-2">
+                  <i data-lucide="send" class="w-4 h-4"></i>
+                  <span>Log Offline Ticket</span>
+                </button>
+              </div>
+
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- Admin Panel: Manage Admins Tab (Owner Only) -->
+      <div id="admin-panel-manage" class="space-y-6 hidden">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          
+          <!-- Left Info & Add New Admin Form -->
+          <div class="lg:col-span-1 space-y-6">
+            <div class="bg-brandDarker/50 border border-slate-800/80 rounded-2xl p-6 space-y-4 shadow-xl">
+              <h3 class="text-sm font-bold text-white uppercase tracking-wider">Create New Admin Account</h3>
+              <p class="text-xs text-slate-400 leading-relaxed">
+                Add support executives who can log offline requests, route active tickets, and manage states.
+              </p>
+              
+              <form id="owner-add-admin-form" onsubmit="handleCreateAdmin(event)" class="space-y-4 pt-2">
+                <div class="space-y-1">
+                  <label for="new-admin-username" class="block text-xs font-semibold text-slate-400 uppercase tracking-wider">Username</label>
+                  <input type="text" id="new-admin-username" required placeholder="e.g. amit_ops"
+                         class="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-slate-100 placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all">
+                </div>
+                <div class="space-y-1">
+                  <label for="new-admin-password" class="block text-xs font-semibold text-slate-400 uppercase tracking-wider">Password</label>
+                  <input type="password" id="new-admin-password" required placeholder="Min 6 characters" minlength="6"
+                         class="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-slate-100 placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all">
+                </div>
+                <div class="space-y-1">
+                  <label for="new-admin-phone" class="block text-xs font-semibold text-slate-400 uppercase tracking-wider">Mobile Number</label>
+                  <input type="tel" id="new-admin-phone" required placeholder="10-digit number" pattern="[0-9]{10}"
+                         class="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-slate-100 placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all">
+                </div>
+                
+                <button type="submit" class="w-full bg-gradient-to-r from-indigo-500 to-violet-600 hover:from-indigo-600 hover:to-violet-700 text-white font-semibold text-sm py-3 rounded-xl shadow-lg transition-all flex items-center justify-center gap-2">
+                  <i data-lucide="user-plus" class="w-4 h-4"></i>
+                  <span>Add Admin Account</span>
+                </button>
+              </form>
+            </div>
+          </div>
+
+          <!-- Right: Admins List Table -->
+          <div class="lg:col-span-2">
+            <div class="bg-brandDarker/50 backdrop-blur-md border border-slate-800/80 rounded-2xl overflow-hidden shadow-2xl">
+              <div class="p-4 border-b border-slate-800 bg-slate-950/40">
+                <h3 class="text-sm font-bold text-white uppercase tracking-wider">Authorized Admin Users</h3>
+              </div>
+              
+              <div class="overflow-x-auto w-full">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="bg-slate-950/60 border-b border-slate-800 text-xs font-bold uppercase tracking-wider text-slate-400">
+                      <th class="p-4">Username</th>
+                      <th class="p-4">Role</th>
+                      <th class="p-4">Contact Phone</th>
+                      <th class="p-4 text-right">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="admins-list-tbody" class="divide-y divide-slate-800/50 text-sm">
+                    <!-- Populated dynamically -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- ========================================== -->
+  <!-- MODAL: ADMIN DETAIL & STATUS SETTER -->
+  <!-- ========================================== -->
+  <div id="admin-modal-backdrop" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-40 hidden opacity-0 transition-opacity duration-300"></div>
+  <div id="admin-modal" class="fixed inset-x-4 bottom-4 md:inset-x-auto md:top-1/2 md:left-1/2 md:-translate-x-1/2 md:-translate-y-1/2 md:max-w-2xl w-full bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl z-50 transform scale-95 opacity-0 transition-all duration-200 flex flex-col max-h-[85vh] overflow-hidden hidden">
+    
+    <!-- Modal Header -->
+    <div class="p-5 border-b border-slate-800 bg-slate-950/40 flex items-center justify-between">
+      <div>
+        <span id="modal-ticket-id" class="text-[10px] font-bold text-indigo-400 tracking-wide uppercase px-2 py-0.5 bg-indigo-500/10 border border-indigo-500/20 rounded-full">TICKET ID</span>
+        <h3 class="text-lg font-bold text-white mt-1.5 flex items-center gap-1.5">
+          <span id="modal-brand">Brand</span> &bull; <span id="modal-task">Task Type</span>
+        </h3>
+      </div>
+      <button onclick="closeAdminModal()" class="w-8 h-8 rounded-lg bg-slate-800/50 hover:bg-slate-800 flex items-center justify-center text-slate-400 hover:text-white transition-colors">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+    </div>
+
+    <!-- Modal Content (Scroll) -->
+    <div class="p-6 overflow-y-auto space-y-6 flex-1 text-slate-300">
+      
+      <!-- Customer Info Card -->
+      <div class="grid grid-cols-2 gap-4 bg-brandDark/40 p-4 border border-slate-800/80 rounded-xl text-xs">
+        <div>
+          <span class="block text-slate-500 font-semibold uppercase tracking-wider mb-0.5">Submitted By</span>
+          <span id="modal-user-name" class="font-bold text-white text-sm">Name</span>
+        </div>
+        <div>
+          <span class="block text-slate-500 font-semibold uppercase tracking-wider mb-0.5">Contact Number</span>
+          <span id="modal-user-phone" class="font-bold text-white text-sm">Phone</span>
+        </div>
+      </div>
+
+      <!-- Description Block -->
+      <div class="space-y-1.5">
+        <span class="block text-xs font-semibold text-slate-500 uppercase tracking-wider">Problem Description</span>
+        <div class="bg-slate-950/40 border border-slate-800/80 rounded-xl p-4 text-sm text-slate-200 italic leading-relaxed whitespace-pre-line" id="modal-description">
+          Problem Description
+        </div>
+      </div>
+
+      <!-- Dynamic Requirements Fields details -->
+      <div class="space-y-2">
+        <span class="block text-xs font-semibold text-slate-500 uppercase tracking-wider">User Validation Data (Requirements)</span>
+        <div id="modal-requirements-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <!-- Filled dynamic fields displayed as details -->
+        </div>
+      </div>
+
+      <!-- Status Updater Box -->
+      <div class="border-t border-slate-800 pt-6 space-y-4">
+        <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
+          <i data-lucide="refresh-cw" class="w-4 h-4 text-indigo-400"></i>
+          Update Support Ticket Status
+        </h4>
+        
+        <div class="grid grid-cols-2 gap-3">
+          <!-- Checking -->
+          <label class="relative flex items-center gap-3 p-3.5 bg-slate-950/60 border border-slate-800 rounded-xl hover:border-slate-700 cursor-pointer select-none">
+            <input type="radio" name="modal-status-choice" value="Checking" class="w-4 h-4 text-indigo-500 border-slate-700 bg-slate-900 focus:ring-indigo-500 focus:ring-2">
+            <div class="flex flex-col">
+              <span class="text-xs font-bold text-amber-400 uppercase tracking-wide">Checking</span>
+              <span class="text-[10px] text-slate-500 mt-0.5">Initial triage status</span>
+            </div>
+          </label>
+
+          <!-- Shared with Tech Team -->
+          <label class="relative flex items-center gap-3 p-3.5 bg-slate-950/60 border border-slate-800 rounded-xl hover:border-slate-700 cursor-pointer select-none">
+            <input type="radio" name="modal-status-choice" value="Shared with Tech Team" class="w-4 h-4 text-indigo-500 border-slate-700 bg-slate-900 focus:ring-indigo-500 focus:ring-2">
+            <div class="flex flex-col">
+              <span class="text-xs font-bold text-indigo-400 uppercase tracking-wide">Tech Team</span>
+              <span class="text-[10px] text-slate-500 mt-0.5">Sent to engineering</span>
+            </div>
+          </label>
+
+          <!-- Shared with Ops Team -->
+          <label class="relative flex items-center gap-3 p-3.5 bg-slate-950/60 border border-slate-800 rounded-xl hover:border-slate-700 cursor-pointer select-none">
+            <input type="radio" name="modal-status-choice" value="Shared with Ops Team" class="w-4 h-4 text-indigo-500 border-slate-700 bg-slate-900 focus:ring-indigo-500 focus:ring-2">
+            <div class="flex flex-col">
+              <span class="text-xs font-bold text-violet-400 uppercase tracking-wide">Ops Team</span>
+              <span class="text-[10px] text-slate-500 mt-0.5">Sent to operations</span>
+            </div>
+          </label>
+
+          <!-- Completed -->
+          <label class="relative flex items-center gap-3 p-3.5 bg-slate-950/60 border border-slate-800 rounded-xl hover:border-slate-700 cursor-pointer select-none">
+            <input type="radio" name="modal-status-choice" value="Completed" class="w-4 h-4 text-indigo-500 border-slate-700 bg-slate-900 focus:ring-indigo-500 focus:ring-2">
+            <div class="flex flex-col">
+              <span class="text-xs font-bold text-emerald-400 uppercase tracking-wide">Completed</span>
+              <span class="text-[10px] text-slate-500 mt-0.5">Issue fully resolved</span>
+            </div>
+          </label>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Modal Footer Actions -->
+    <div class="p-5 border-t border-slate-800 bg-slate-950/40 flex justify-end gap-3">
+      <button onclick="closeAdminModal()" class="px-5 py-2.5 text-xs font-semibold text-slate-400 hover:text-slate-200 hover:bg-slate-800/40 rounded-xl transition-all">
+        Cancel
+      </button>
+      <button onclick="saveAdminTicketStatus()" class="px-6 py-2.5 text-xs font-semibold text-white bg-indigo-500 hover:bg-indigo-600 rounded-xl shadow-md transition-all flex items-center gap-1.5">
+        <i data-lucide="save" class="w-4 h-4"></i>
+        <span>Save Status & Notify</span>
+      </button>
+    </div>
+
+  </div>
+
+  <!-- ========================================== -->
+  <!-- MODAL: ADMIN LOGIN & PASSWORD RESET -->
+  <!-- ========================================== -->
+  <div id="login-modal-backdrop" class="fixed inset-0 bg-slate-950/90 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div id="login-modal" class="relative max-w-md w-full bg-slate-900 border border-slate-800 rounded-3xl shadow-2xl overflow-hidden transform scale-95 transition-all duration-200 flex flex-col p-6 space-y-6">
+      
+      <!-- Close Button (Returns to User Portal) -->
+      <button onclick="closeLoginModal()" class="absolute top-4 right-4 w-8 h-8 rounded-lg bg-slate-800/50 hover:bg-slate-800 flex items-center justify-center text-slate-400 hover:text-white transition-colors">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+
+      <!-- SCREEN 1: LOGIN -->
+      <div id="login-screen-form" class="space-y-4">
+        <div class="text-center space-y-1">
+          <div class="w-12 h-12 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 flex items-center justify-center mx-auto mb-2">
+            <i data-lucide="shield-check" class="w-6 h-6"></i>
+          </div>
+          <h3 class="text-lg font-bold text-white">Admin Authentication</h3>
+          <p class="text-xs text-slate-400">Enter your credentials to access the Support Operations Center.</p>
+        </div>
+
+        <form id="admin-login-form-el" onsubmit="submitAdminLogin(event)" class="space-y-4 pt-2">
+          <div class="space-y-1.5">
+            <label for="login-username" class="block text-xs font-semibold text-slate-400 uppercase tracking-wider">Username</label>
+            <input type="text" id="login-username" required placeholder="e.g. admin"
+                   class="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-3 text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all">
+          </div>
+          <div class="space-y-1.5">
+            <div class="flex justify-between items-center">
+              <label for="login-password" class="block text-xs font-semibold text-slate-400 uppercase tracking-wider">Password</label>
+              <button type="button" onclick="showForgotPasswordForm()" class="text-xs font-semibold text-indigo-400 hover:underline">Forgot Password?</button>
+            </div>
+            <input type="password" id="login-password" required placeholder="Password"
+                   class="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-3 text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all">
+          </div>
+
+          <button type="submit" class="w-full bg-gradient-to-r from-indigo-500 to-violet-600 hover:from-indigo-600 hover:to-violet-700 text-white font-semibold text-sm py-3.5 rounded-xl shadow-lg transition-all flex items-center justify-center gap-2">
+            <i data-lucide="log-in" class="w-4 h-4"></i>
+            <span>Log In as Admin</span>
+          </button>
+        </form>
+
+        <div class="p-3 bg-indigo-500/5 border border-indigo-500/10 rounded-xl text-[10px] text-slate-400 space-y-1">
+          <p class="font-bold text-slate-300">Demo Testing Accounts:</p>
+          <p>&bull; Owner Access: <code class="text-indigo-300">owner</code> / <code class="text-indigo-300">owner123</code></p>
+          <p>&bull; Admin Access: <code class="text-indigo-300">admin</code> / <code class="text-indigo-300">admin123</code></p>
+        </div>
+      </div>
+
+      <!-- SCREEN 2: FORGOT PASSWORD - USERNAME -->
+      <div id="login-screen-forgot" class="space-y-4 hidden">
+        <div class="text-center space-y-1">
+          <div class="w-12 h-12 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-amber-400 flex items-center justify-center mx-auto mb-2">
+            <i data-lucide="key-round" class="w-6 h-6"></i>
+          </div>
+          <h3 class="text-lg font-bold text-white">Reset Admin Password</h3>
+          <p class="text-xs text-slate-400">Enter your username to request an OTP code on your mobile number.</p>
+        </div>
+
+        <form id="admin-forgot-form-el" onsubmit="requestPasswordOTP(event)" class="space-y-4 pt-2">
+          <div class="space-y-1.5">
+            <label for="forgot-username" class="block text-xs font-semibold text-slate-400 uppercase tracking-wider">Username</label>
+            <input type="text" id="forgot-username" required placeholder="Enter username..."
+                   class="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-3 text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all">
+          </div>
+
+          <div class="flex gap-2">
+            <button type="button" onclick="showLoginForm()" class="w-1/2 px-4 py-3 bg-slate-900 border border-slate-800 text-slate-300 font-semibold text-xs rounded-xl hover:text-white transition-all">
+              Back to Login
+            </button>
+            <button type="submit" class="w-1/2 bg-gradient-to-r from-indigo-500 to-violet-600 hover:from-indigo-600 hover:to-violet-700 text-white font-semibold text-xs py-3 rounded-xl transition-all">
+              Send Reset OTP
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- SCREEN 3: VERIFY OTP -->
+      <div id="login-screen-otp" class="space-y-4 hidden">
+        <div class="text-center space-y-1">
+          <div class="w-12 h-12 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center mx-auto mb-2">
+            <i data-lucide="message-square" class="w-6 h-6"></i>
+          </div>
+          <h3 class="text-lg font-bold text-white">OTP Verification</h3>
+          <p class="text-xs text-slate-400">We have sent a 4-digit verification code to your registered mobile number: <span id="forgot-masked-phone" class="text-indigo-400 font-semibold">******3210</span>.</p>
+        </div>
+
+        <form id="admin-otp-form-el" onsubmit="verifyPasswordOTP(event)" class="space-y-4 pt-2">
+          <div class="space-y-1.5">
+            <label for="forgot-otp" class="block text-xs font-semibold text-slate-400 uppercase tracking-wider">Enter OTP Code</label>
+            <input type="text" id="forgot-otp" required placeholder="Enter 4-digit code..." maxlength="4" pattern="[0-9]{4}"
+                   class="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-3 text-sm text-slate-100 text-center tracking-widest font-extrabold focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all">
+          </div>
+
+          <div class="flex gap-2">
+            <button type="button" onclick="showForgotPasswordForm()" class="w-1/2 px-4 py-3 bg-slate-900 border border-slate-800 text-slate-300 font-semibold text-xs rounded-xl hover:text-white transition-all">
+              Back
+            </button>
+            <button type="submit" class="w-1/2 bg-gradient-to-r from-indigo-500 to-violet-600 hover:from-indigo-600 hover:to-violet-700 text-white font-semibold text-xs py-3 rounded-xl transition-all">
+              Verify Code
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- SCREEN 4: NEW PASSWORD -->
+      <div id="login-screen-reset" class="space-y-4 hidden">
+        <div class="text-center space-y-1">
+          <div class="w-12 h-12 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 flex items-center justify-center mx-auto mb-2">
+            <i data-lucide="lock" class="w-6 h-6"></i>
+          </div>
+          <h3 class="text-lg font-bold text-white">Create New Password</h3>
+          <p class="text-xs text-slate-400">Your identity is verified. Create a secure password below.</p>
+        </div>
+
+        <form id="admin-reset-form-el" onsubmit="saveNewPassword(event)" class="space-y-4 pt-2">
+          <div class="space-y-1.5">
+            <label for="forgot-new-pass" class="block text-xs font-semibold text-slate-400 uppercase tracking-wider">New Password</label>
+            <input type="password" id="forgot-new-pass" required placeholder="Min 6 characters..." minlength="6"
+                   class="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-3 text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all">
+          </div>
+
+          <button type="submit" class="w-full bg-gradient-to-r from-indigo-500 to-violet-600 hover:from-indigo-600 hover:to-violet-700 text-white font-semibold text-sm py-3.5 rounded-xl shadow-lg transition-all flex items-center justify-center gap-2">
+            <i data-lucide="check" class="w-4 h-4"></i>
+            <span>Reset Password & Login</span>
+          </button>
+        </form>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- LIGHTBOX OVERLAY FOR FILE PREVIEWS -->
+  <!-- ========================================== -->
+  <div id="lightbox-backdrop" class="fixed inset-0 bg-slate-950/95 backdrop-blur-md z-[100] hidden flex items-center justify-center p-4">
+    <div class="relative max-w-3xl w-full bg-slate-900/90 border border-slate-800 rounded-3xl overflow-hidden shadow-2xl p-6 flex flex-col space-y-4">
+      <button onclick="closeLightbox()" class="absolute top-4 right-4 w-10 h-10 rounded-xl bg-slate-800/80 hover:bg-slate-850 flex items-center justify-center text-slate-300 hover:text-white transition-colors z-20">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+      <div class="flex items-center gap-3 border-b border-slate-800 pb-4">
+        <div class="w-10 h-10 rounded-xl bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 flex items-center justify-center">
+          <i data-lucide="image" class="w-5 h-5"></i>
+        </div>
+        <div class="flex-1 min-w-0">
+          <h3 id="lightbox-title" class="text-sm font-bold text-white uppercase tracking-wider">File Preview</h3>
+          <p id="lightbox-filename" class="text-xs text-slate-500 mt-0.5 font-mono truncate max-w-md">document_name.png</p>
+        </div>
+      </div>
+      <div class="w-full h-[55vh] rounded-2xl bg-slate-950/80 flex items-center justify-center overflow-hidden border border-slate-800 p-2 relative">
+        <img id="lightbox-img" src="" class="max-w-full max-h-full object-contain rounded-lg shadow-lg" alt="File Preview">
+      </div>
+      <div class="flex justify-between items-center pt-2">
+        <span class="text-xs text-slate-500">Press <kbd class="px-1.5 py-0.5 bg-slate-800 rounded border border-slate-700 font-mono text-[10px]">Esc</kbd> or click the 'X' button to dismiss</span>
+        <a id="lightbox-download" href="" download="" class="bg-indigo-500 hover:bg-indigo-600 text-white font-semibold text-xs px-4 py-2.5 rounded-xl transition-all flex items-center gap-1.5 shadow-md">
+          <i data-lucide="download" class="w-4 h-4"></i>
+          <span>Download Attachment</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- JavaScript Modules -->
+  <script>
+    // ----------------------------------------------------
+    // DYNAMIC BRAND OPERATIONS DATA SCHEMA MAPPING
+    // ----------------------------------------------------
+    const SUPPORT_MAPPING = [
+      {
+        brand: "Godrej",
+        tasks: {
+          "Plan Activation": [],
+          "Model Updation": [{ type: "file", label: "Sticker Photo" }],
+          "DOP change": [{ type: "file", label: "Invoice" }, { type: "text", label: "Correct Start Date" }, { type: "text", label: "Correct End Date" }],
+          "Serial Number Change": [{ type: "file", label: "Invoice" }, { type: "file", label: "Sticker Photo" }],
+          "OTP issue": [{ type: "text", label: "Mobile number" }, { type: "text", label: "PAN" }],
+          "Login credentials": [{ type: "text", label: "Registered Login Email" }],
+          "SVC and Retail Onboarding": [{ type: "text", label: "Service Center Details" }]
+        }
+      },
+      {
+        brand: "Samsung - Croma",
+        tasks: {
+          "Plan Activation": [],
+          "Plan Activation escalation": [],
+          "Claim raising": [{ type: "text", label: "Claim ID Reference" }],
+          "Incentive issues": [{ type: "text", label: "Employee Code" }, { type: "text", label: "Payout Period" }]
+        }
+      },
+      {
+        brand: "Samsung - VS",
+        tasks: {
+          "Plan Activation": [],
+          "Plan Activation escalation": [],
+          "Claim raising": [{ type: "text", label: "Claim ID Reference" }],
+          "Incentive issues": [{ type: "text", label: "Employee Code" }, { type: "text", label: "Payout Period" }]
+        }
+      },
+      {
+        brand: "Havells",
+        tasks: {
+          "Plan Activation": [],
+          "Model Updation": [
+            { type: "file", label: "Sticker Photo" }, 
+            { type: "text", label: "Product details" }, 
+            { type: "text", label: "Tonnage" }, 
+            { type: "text", label: "Star rating" }
+          ],
+          "DOP change": [{ type: "file", label: "Invoice" }, { type: "text", label: "Correct Start Date" }, { type: "text", label: "Correct End Date" }],
+          "Serial Number Change": [{ type: "file", label: "Invoice" }, { type: "file", label: "Sticker Photo" }],
+          "OTP issue": [{ type: "text", label: "Mobile number" }, { type: "text", label: "PAN" }],
+          "Login credentials": [{ type: "text", label: "Store Portal Login ID" }],
+          "SVC and Retail Onboarding": [{ type: "text", label: "Store code" }, { type: "text", label: "Store name" }],
+          "ISD Onboarding": [{ type: "text", label: "ISD Name" }, { type: "text", label: "ISD Number" }, { type: "text", label: "Emp ID" }],
+          "Onboarding Approval and margin set": [{ type: "text", label: "Requested Margin %" }],
+          "TL Incentive": [{ type: "text", label: "TL Name" }, { type: "text", label: "Emp ID" }, { type: "text", label: "Target Incentive Amount" }]
+        }
+      },
+      {
+        brand: "Reliance",
+        tasks: {
+          "Plan Activation": [],
+          "Claim raising": [{ type: "text", label: "Claim ID" }, { type: "text", label: "Invoice Number" }]
+        }
+      },
+      {
+        brand: "Haier",
+        tasks: {
+          "DOP change": [{ type: "file", label: "Invoice" }, { type: "text", label: "Correct Start Date" }, { type: "text", label: "Correct End Date" }],
+          "Serial Number Change": [{ type: "file", label: "Invoice" }, { type: "file", label: "Sticker Photo" }],
+          "SVC and Retail Onboarding": [{ type: "text", label: "Store code" }, { type: "text", label: "Store name" }],
+          "ISD Onboarding": [{ type: "text", label: "ISD Name" }, { type: "text", label: "ISD Number" }, { type: "text", label: "Emp ID" }]
+        }
+      },
+      {
+        brand: "Croma DS/DSG",
+        tasks: {} // No active tasks
+      },
+      {
+        brand: "Xiaomi",
+        tasks: {
+          "Plan Activation": [],
+          "Model Updation": [{ type: "file", label: "Sticker Photo" }],
+          "DOP change": [{ type: "file", label: "Invoice" }, { type: "text", label: "Correct Start Date" }, { type: "text", label: "Correct End Date" }],
+          "Serial Number Change": [{ type: "file", label: "Invoice" }, { type: "file", label: "Sticker Photo" }],
+          "OTP issue": [{ type: "text", label: "Mobile number" }, { type: "text", label: "PAN" }],
+          "Login credentials": [{ type: "text", label: "Mi Portal Username" }],
+          "SVC and Retail Onboarding": [{ type: "text", label: "Onboarding Store Code" }],
+          "Old escalation": [{ type: "text", label: "Escalated Ticket Reference Number" }]
+        }
+      },
+      {
+        brand: "Hitachi",
+        tasks: {} // No active tasks
+      },
+      {
+        brand: "Nothing",
+        tasks: {} // No active tasks
+      },
+      {
+        brand: "Hotspot",
+        tasks: {
+          "Claim raising": [{ type: "text", label: "Claim details" }],
+          "Incentive issues": [{ type: "text", label: "Employee ID" }, { type: "text", label: "Target Month" }],
+          "OTP issue": [{ type: "text", label: "Mobile number" }, { type: "text", label: "PAN" }],
+          "Login credentials": [{ type: "text", label: "Hotspot Portal Login ID" }]
+        }
+      }
+    ];
+
+    // Seed Data if localStorage is empty
+    const SEED_QUERIES = [
+      {
+        id: "TKT-260628001",
+        brand: "Godrej",
+        task: "Model Updation",
+        userName: "Amit Sharma",
+        userPhone: "9876543210",
+        description: "Requesting updates for model model-452. Sticker photo uploaded below.",
+        submittedAt: new Date(Date.now() - 3600000 * 3).toISOString(), // 3 hours ago
+        status: "Checking",
+        requirementsData: {
+          "Sticker Photo": "godrej_ac_sticker_5532.jpg"
+        }
+      },
+      {
+        id: "TKT-260628002",
+        brand: "Havells",
+        task: "ISD Onboarding",
+        userName: "Sunita Rao",
+        userPhone: "9911882233",
+        description: "Adding new ISD executive details under store H-452.",
+        submittedAt: new Date(Date.now() - 3600000 * 1.5).toISOString(), // 1.5 hours ago
+        status: "Shared with Tech Team",
+        requirementsData: {
+          "ISD Name": "Karan Gupta",
+          "ISD Number": "9123456789",
+          "Emp ID": "HAV-ISD-00431"
+        }
+      },
+      {
+        id: "TKT-260628003",
+        brand: "Hotspot",
+        task: "Login credentials",
+        userName: "Rohan Verma",
+        userPhone: "9988776655",
+        description: "Password reset request. Store dashboard not opening.",
+        submittedAt: new Date(Date.now() - 3600000 * 8).toISOString(), // 8 hours ago
+        status: "Completed",
+        requirementsData: {
+          "Hotspot Portal Login ID": "hotspot_delhi_10"
+        }
+      },
+      {
+        id: "TKT-260628004",
+        brand: "Xiaomi",
+        task: "DOP change",
+        userName: "Kunal Shah",
+        userPhone: "9876501234",
+        description: "Incorrect DOP listed in system. Saving invoice draft for now.",
+        submittedAt: new Date(Date.now() - 3600000 * 0.5).toISOString(), // 30 mins ago
+        status: "Draft",
+        requirementsData: {
+          "Invoice": "xiaomi_redmi_invoice.pdf",
+          "Correct Start Date": "01 Jun 2026",
+          "Correct End Date": ""
+        },
+        channel: "Web Portal"
+      }
+    ];
+
+    // ----------------------------------------------------
+    // STATE & ROUTING
+    // ----------------------------------------------------
+    let currentRole = "user"; // "user" | "admin"
+    let currentUserSubTab = "new"; // "new" | "track"
+    let currentAdminSubTab = "queue"; // "queue" | "offline"
+    let currentAdminFilter = "all";
+    let activeModalTicketId = null;
+    let editingTicketId = null; // Stores ticket ID when editing a draft
+
+    // Admin Authentication State
+    let currentAdminUser = null; // Stores authenticated admin user object
+    let activeResetOTPCode = null; // Stores active 4-digit verification code
+    let activeResetUsername = null; // Username currently undergoing reset
+
+    const DEFAULT_ADMINS = [
+      { username: "owner", password: "owner123", role: "owner", phone: "9988776655" },
+      { username: "admin", password: "admin123", role: "admin", phone: "9876543210" }
+    ];
+
+    function getAdmins() {
+      const data = localStorage.getItem("O2_SUPPORT_ADMINS");
+      if (!data) {
+        localStorage.setItem("O2_SUPPORT_ADMINS", JSON.stringify(DEFAULT_ADMINS));
+        return DEFAULT_ADMINS;
+      }
+      return JSON.parse(data);
+    }
+
+    function saveAdmins(admins) {
+      localStorage.setItem("O2_SUPPORT_ADMINS", JSON.stringify(admins));
+    }
+
+    function checkAdminSession() {
+      const session = sessionStorage.getItem("O2_ADMIN_USER");
+      if (session) {
+        currentAdminUser = JSON.parse(session);
+        // Set welcome username display
+        const userDisplay = document.getElementById("admin-user-display");
+        if (userDisplay) {
+          userDisplay.textContent = currentAdminUser.username;
+        }
+        // Manage Admins tab visibility
+        const manageTabBtn = document.getElementById("admin-subtab-manage");
+        if (manageTabBtn) {
+          if (currentAdminUser.role === "owner") {
+            manageTabBtn.classList.remove("hidden");
+          } else {
+            manageTabBtn.classList.add("hidden");
+          }
+        }
+      }
+    }
+
+    // Load Database
+    function getQueries() {
+      const data = localStorage.getItem("O2_SUPPORT_QUERIES");
+      if (!data) {
+        localStorage.setItem("O2_SUPPORT_QUERIES", JSON.stringify(SEED_QUERIES));
+        return SEED_QUERIES;
+      }
+      return JSON.parse(data);
+    }
+
+    function saveQueries(queries) {
+      localStorage.setItem("O2_SUPPORT_QUERIES", JSON.stringify(queries));
+    }
+
+    // ----------------------------------------------------
+    // INITIALIZATION
+    // ----------------------------------------------------
+    window.addEventListener("DOMContentLoaded", () => {
+      getAdmins();
+      checkAdminSession();
+      // Load brand dropdown options
+      const brandSelect = document.getElementById("form-brand");
+      brandSelect.innerHTML = `<option value="" disabled selected>Select a brand...</option>`;
+      SUPPORT_MAPPING.forEach(item => {
+        brandSelect.innerHTML += `<option value="${item.brand}">${item.brand}</option>`;
+      });
+
+      // Load admin brand dropdown options
+      const adminBrandSelect = document.getElementById("admin-form-brand");
+      if (adminBrandSelect) {
+        adminBrandSelect.innerHTML = `<option value="" disabled selected>Select a brand...</option>`;
+        SUPPORT_MAPPING.forEach(item => {
+          adminBrandSelect.innerHTML += `<option value="${item.brand}">${item.brand}</option>`;
+        });
+      }
+
+      updateStatsUI();
+      renderUserQueries();
+      renderAdminTable();
+      lucide.createIcons();
+    });
+
+    // ----------------------------------------------------
+    // ROLE SWITCHERS & TAB ROUTING
+    // ----------------------------------------------------
+    function switchRole(role) {
+      if (role === "admin" && !currentAdminUser) {
+        openLoginModal();
+        return;
+      }
+      currentRole = role;
+      
+      const userBtn = document.getElementById("nav-btn-user");
+      const adminBtn = document.getElementById("nav-btn-admin");
+      
+      const userScreen = document.getElementById("screen-user");
+      const adminScreen = document.getElementById("screen-admin");
+
+      if (role === "user") {
+        // Toggle Nav Buttons
+        userBtn.className = "flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-lg bg-indigo-500 text-white shadow-sm transition-all";
+        adminBtn.className = "flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-lg text-slate-400 hover:text-slate-200 transition-all";
+        // Toggle Screens
+        userScreen.classList.remove("hidden");
+        adminScreen.classList.add("hidden");
+        renderUserQueries();
+      } else {
+        // Toggle Nav Buttons
+        userBtn.className = "flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-lg text-slate-400 hover:text-slate-200 transition-all";
+        adminBtn.className = "flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-lg bg-indigo-500 text-white shadow-sm transition-all";
+        // Toggle Screens
+        userScreen.classList.add("hidden");
+        adminScreen.classList.remove("hidden");
+        switchAdminSubTab(currentAdminSubTab);
+        renderAdminTable();
+      }
+      lucide.createIcons();
+    }
+
+    function switchUserSubTab(tab) {
+      currentUserSubTab = tab;
+      
+      const newTabBtn = document.getElementById("user-subtab-new");
+      const trackTabBtn = document.getElementById("user-subtab-track");
+      
+      const newPanel = document.getElementById("user-panel-new");
+      const trackPanel = document.getElementById("user-panel-track");
+
+      if (tab === "new") {
+        newTabBtn.className = "px-5 py-3 text-sm font-semibold border-b-2 border-indigo-500 text-indigo-400 flex items-center gap-2 transition-all duration-150";
+        trackTabBtn.className = "px-5 py-3 text-sm font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center gap-2 transition-all duration-150";
+        newPanel.classList.remove("hidden");
+        trackPanel.classList.add("hidden");
+      } else {
+        newTabBtn.className = "px-5 py-3 text-sm font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center gap-2 transition-all duration-150";
+        trackTabBtn.className = "px-5 py-3 text-sm font-semibold border-b-2 border-indigo-500 text-indigo-400 flex items-center gap-2 transition-all duration-150";
+        newPanel.classList.add("hidden");
+        trackPanel.classList.remove("hidden");
+        renderUserQueries();
+      }
+      lucide.createIcons();
+    }
+
+    // ----------------------------------------------------
+    // USER PORTAL DYNAMIC FORM CONTROLLER
+    // ----------------------------------------------------
+    function onBrandChange() {
+      const brandVal = document.getElementById("form-brand").value;
+      const taskSelect = document.getElementById("form-task");
+      const brandWarning = document.getElementById("brand-warning");
+      const dynamicFieldsContainer = document.getElementById("dynamic-fields-container");
+
+      taskSelect.innerHTML = `<option value="" disabled selected>Select support type...</option>`;
+      dynamicFieldsContainer.classList.add("hidden");
+      
+      const foundMapping = SUPPORT_MAPPING.find(item => item.brand === brandVal);
+      if (!foundMapping) return;
+
+      const tasks = Object.keys(foundMapping.tasks);
+
+      if (tasks.length === 0) {
+        brandWarning.classList.remove("hidden");
+        taskSelect.disabled = true;
+      } else {
+        brandWarning.classList.add("hidden");
+        taskSelect.disabled = false;
+        tasks.forEach(taskName => {
+          taskSelect.innerHTML += `<option value="${taskName}">${taskName}</option>`;
+        });
+      }
+    }
+
+    function onTaskChange() {
+      const brandVal = document.getElementById("form-brand").value;
+      const taskVal = document.getElementById("form-task").value;
+      const dynamicFieldsContainer = document.getElementById("dynamic-fields-container");
+      const dynamicFieldsGrid = document.getElementById("dynamic-fields-grid");
+
+      dynamicFieldsGrid.innerHTML = "";
+
+      const foundMapping = SUPPORT_MAPPING.find(item => item.brand === brandVal);
+      if (!foundMapping) return;
+
+      const fieldsSchema = foundMapping.tasks[taskVal];
+
+      if (!fieldsSchema || fieldsSchema.length === 0) {
+        dynamicFieldsContainer.classList.add("hidden");
+        return;
+      }
+
+      dynamicFieldsContainer.classList.remove("hidden");
+
+      fieldsSchema.forEach((schema, idx) => {
+        const fieldId = `dyn-field-${idx}`;
+        const div = document.createElement("div");
+        div.className = "space-y-1.5";
+
+        if (schema.type === "file") {
+          div.className = "space-y-1.5 md:col-span-2";
+          div.innerHTML = `
+            <span class="block text-xs font-semibold text-slate-400 uppercase tracking-wider">${schema.label} (Required)</span>
+            <div class="relative group cursor-pointer border border-dashed border-slate-700 bg-slate-900/50 hover:bg-slate-900 rounded-xl p-5 text-center transition-all duration-150 flex flex-col items-center justify-center gap-2">
+              <input type="file" id="${fieldId}" required 
+                     class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
+                     onchange="handleFakeFileUpload('${fieldId}', '${schema.label}')">
+              <div class="w-10 h-10 rounded-lg bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 flex items-center justify-center group-hover:scale-105 transition-transform" id="file-icon-${fieldId}">
+                <i data-lucide="upload-cloud" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <p class="text-xs text-slate-200 font-semibold" id="file-text-primary-${fieldId}">Drag file here or click to upload</p>
+                <p class="text-[10px] text-slate-500 mt-0.5" id="file-text-secondary-${fieldId}">PNG, JPG, PDF or DOCX up to 5MB</p>
+              </div>
+            </div>
+          `;
+        } else {
+          div.innerHTML = `
+            <label for="${fieldId}" class="block text-xs font-semibold text-slate-400 uppercase tracking-wider">${schema.label}</label>
+            <input type="text" id="${fieldId}" required placeholder="Enter ${schema.label.toLowerCase()}..."
+                   class="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-3 text-sm text-slate-100 placeholder-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all">
+          `;
+        }
+        dynamicFieldsGrid.appendChild(div);
+      });
+
+      lucide.createIcons();
+    }
+
+    // Helper for visual feedback in mock file uploads
+    function handleFakeFileUpload(inputId, labelName) {
+      const fileInput = document.getElementById(inputId);
+      const iconBox = document.getElementById(`file-icon-${inputId}`);
+      const textPrimary = document.getElementById(`file-text-primary-${inputId}`);
+      const textSecondary = document.getElementById(`file-text-secondary-${inputId}`);
+
+      if (fileInput.files.length > 0) {
+        const file = fileInput.files[0];
+        
+        // Convert to base64 Data URL if it's small, otherwise generate beautiful SVG mockup
+        if (file.type.startsWith("image/") && file.size < 500 * 1024) {
+          const reader = new FileReader();
+          reader.onload = function(e) {
+            fileInput.setAttribute("data-preview", e.target.result);
+          };
+          reader.readAsDataURL(file);
+        } else {
+          // Store fallback SVG mock preview
+          fileInput.setAttribute("data-preview", generateMockFilePreview(labelName));
+        }
+
+        // Transform visual upload box to verified state
+        iconBox.className = "w-10 h-10 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center scale-105 transition-transform";
+        iconBox.innerHTML = `<i data-lucide="check" class="w-5 h-5"></i>`;
+        
+        textPrimary.textContent = file.name;
+        textPrimary.className = "text-xs text-emerald-400 font-bold truncate max-w-xs";
+        
+        textSecondary.textContent = `${(file.size / 1024).toFixed(1)} KB - File attached`;
+        textSecondary.className = "text-[10px] text-emerald-500/70 mt-0.5";
+        
+        showToast("Success", `Attached document ${file.name} for ${labelName}.`, "success");
+      }
+      lucide.createIcons();
+    }
+
+    function generateMockFilePreview(labelName) {
+      const title = labelName || "Attachment";
+      const isInvoice = title.toLowerCase().includes("invoice");
+      const bgColor = isInvoice ? "#1e1b4b" : "#0f172a";
+      const textColor = isInvoice ? "#818cf8" : "#38bdf8";
+      const accentColor = isInvoice ? "#f43f5e" : "#34d399";
+      
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500" width="100%" height="100%">
+          <rect width="100%" height="100%" fill="${bgColor}" rx="20"/>
+          <path d="M 0,50 L 400,50 M 0,100 L 400,100 M 0,150 L 400,150 M 0,200 L 400,200 M 0,250 L 400,250 M 0,300 L 400,300 M 0,350 L 400,350 M 0,400 L 400,400 M 0,450 L 400,450" stroke="#1e293b" stroke-width="1"/>
+          <path d="M 50,0 L 50,500 M 100,0 L 100,500 M 150,0 L 150,500 M 200,0 L 200,500 M 250,0 L 250,500 M 300,0 L 300,500 M 350,0 L 350,500" stroke="#1e293b" stroke-width="1"/>
+          
+          <rect x="25" y="25" width="50" height="50" rx="10" fill="${textColor}" fill-opacity="0.1"/>
+          <path d="M 40,40 L 60,40 M 40,50 L 60,50 M 45,60 L 55,60" stroke="${textColor}" stroke-width="3" stroke-linecap="round"/>
+          <text x="90" y="48" font-family="system-ui, sans-serif" font-size="16" font-weight="bold" fill="#ffffff">${title.toUpperCase()}</text>
+          <text x="90" y="65" font-family="system-ui, sans-serif" font-size="10" fill="#64748b">Verified O2 Operations Document</text>
+          
+          <rect x="260" y="30" width="115" height="35" rx="8" fill="${accentColor}" fill-opacity="0.1" stroke="${accentColor}" stroke-width="1.5" stroke-dasharray="3 2"/>
+          <text x="317" y="52" font-family="system-ui, sans-serif" font-size="10" font-weight="extrabold" fill="${accentColor}" text-anchor="middle">OFFICIAL ATTACHMENT</text>
+          
+          <rect x="25" y="100" width="350" height="320" rx="12" fill="#020617" fill-opacity="0.6" stroke="#334155" stroke-width="1"/>
+          
+          <text x="45" y="140" font-family="system-ui, sans-serif" font-size="12" font-weight="bold" fill="#94a3b8">Document Info:</text>
+          <text x="45" y="165" font-family="system-ui, sans-serif" font-size="10" fill="#64748b">Reference Hash: SHA256-${Math.floor(100000 + Math.random() * 900000)}</text>
+          
+          <rect x="45" y="185" width="310" height="1"/>
+          
+          <text x="45" y="210" font-family="system-ui, sans-serif" font-size="11" fill="#94a3b8">Verification Status:</text>
+          <text x="355" y="210" font-family="system-ui, sans-serif" font-size="11" font-weight="bold" fill="#34d399" text-anchor="end">PASSED</text>
+          
+          <text x="45" y="235" font-family="system-ui, sans-serif" font-size="11" fill="#94a3b8">Scan Timestamp:</text>
+          <text x="355" y="235" font-family="system-ui, sans-serif" font-size="11" fill="#cbd5e1" text-anchor="end">${new Date().toLocaleDateString()}</text>
+          
+          <text x="45" y="260" font-family="system-ui, sans-serif" font-size="11" fill="#94a3b8">Target Field:</text>
+          <text x="355" y="260" font-family="system-ui, sans-serif" font-size="11" font-weight="bold" fill="${textColor}" text-anchor="end">${title}</text>
+          
+          <rect x="45" y="280" width="310" height="1" fill="#334155"/>
+          
+          <rect x="45" y="300" width="100" height="12" rx="4" fill="#1e293b"/>
+          <rect x="45" y="300" width="75" height="12" rx="4" fill="${textColor}" fill-opacity="0.7"/>
+          
+          <rect x="45" y="325" width="220" height="8" rx="4" fill="#1e293b"/>
+          <rect x="45" y="340" width="180" height="8" rx="4" fill="#1e293b"/>
+          <rect x="45" y="355" width="250" height="8" rx="4" fill="#1e293b"/>
+          <rect x="45" y="370" width="140" height="8" rx="4" fill="#1e293b"/>
+          
+          <rect x="45" y="395" width="310" height="15" fill="#ffffff" fill-opacity="0.05" rx="3"/>
+          <g fill="${textColor}">
+            <rect x="55" y="398" width="3" height="9"/>
+            <rect x="60" y="398" width="1" height="9"/>
+            <rect x="63" y="398" width="4" height="9"/>
+            <rect x="69" y="398" width="2" height="9"/>
+            <rect x="74" y="398" width="1" height="9"/>
+            <rect x="77" y="398" width="3" height="9"/>
+            <rect x="83" y="398" width="5" height="9"/>
+            <rect x="90" y="398" width="2" height="9"/>
+            <rect x="94" y="398" width="1" height="9"/>
+            <rect x="98" y="398" width="3" height="9"/>
+            <rect x="103" y="398" width="2" height="9"/>
+            <rect x="107" y="398" width="4" height="9"/>
+            <rect x="113" y="398" width="1" height="9"/>
+            <rect x="116" y="398" width="3" height="9"/>
+          </g>
+          
+          <text x="200" y="470" font-family="system-ui, sans-serif" font-size="11" fill="#64748b" text-anchor="middle">O2 System Verification Engine</text>
+        </svg>
+      `;
+      
+      return "data:image/svg+xml;utf8," + encodeURIComponent(svg.trim());
+    }
+
+    // ----------------------------------------------------
+    // FORM SUBMISSION & LOCALSTORAGE
+    // ----------------------------------------------------
+    function handleQuerySubmit(event) {
+      event.preventDefault();
+
+      const brandVal = document.getElementById("form-brand").value;
+      const taskVal = document.getElementById("form-task").value;
+      const userName = document.getElementById("form-user-name").value;
+      const userPhone = document.getElementById("form-user-phone").value;
+      const description = document.getElementById("form-description").value;
+
+      // Extract dynamic requirements data
+      const foundMapping = SUPPORT_MAPPING.find(item => item.brand === brandVal);
+      const fieldsSchema = foundMapping.tasks[taskVal] || [];
+      const requirementsData = {};
+      const filePreviews = {};
+
+      fieldsSchema.forEach((schema, idx) => {
+        const fieldId = `dyn-field-${idx}`;
+        const inputEl = document.getElementById(fieldId);
+        if (inputEl) {
+          if (schema.type === "file") {
+            let restoredName = "";
+            let restoredPreview = "";
+            if (editingTicketId) {
+              const queries = getQueries();
+              const ticket = queries.find(q => q.id === editingTicketId);
+              if (ticket) {
+                if (ticket.requirementsData) {
+                  restoredName = ticket.requirementsData[schema.label] || "";
+                }
+                if (ticket.filePreviews) {
+                  restoredPreview = ticket.filePreviews[schema.label] || "";
+                }
+              }
+            }
+            requirementsData[schema.label] = inputEl.files.length > 0 
+              ? inputEl.files[0].name 
+              : (restoredName || "uploaded_document.pdf");
+            
+            filePreviews[schema.label] = inputEl.getAttribute("data-preview") || restoredPreview || generateMockFilePreview(schema.label);
+          } else {
+            requirementsData[schema.label] = inputEl.value;
+          }
+        }
+      });
+
+      const queries = getQueries();
+      let ticketId = "";
+
+      if (editingTicketId) {
+        ticketId = editingTicketId;
+        const ticketIdx = queries.findIndex(q => q.id === editingTicketId);
+        if (ticketIdx !== -1) {
+          queries[ticketIdx].brand = brandVal;
+          queries[ticketIdx].task = taskVal;
+          queries[ticketIdx].userName = userName;
+          queries[ticketIdx].userPhone = userPhone;
+          queries[ticketIdx].description = description;
+          queries[ticketIdx].status = "Checking"; // Promoted from draft
+          queries[ticketIdx].requirementsData = requirementsData;
+          queries[ticketIdx].filePreviews = filePreviews;
+          showToast("Success", `Ticket ${editingTicketId} submitted successfully.`, "success");
+        }
+        editingTicketId = null;
+        document.getElementById("user-edit-draft-banner").classList.add("hidden");
+      } else {
+        ticketId = `TKT-${Date.now().toString().slice(-9)}`;
+        const newQuery = {
+          id: ticketId,
+          brand: brandVal,
+          task: taskVal,
+          userName,
+          userPhone,
+          description,
+          submittedAt: new Date().toISOString(),
+          status: "Checking",
+          requirementsData,
+          filePreviews,
+          channel: "Web Portal"
+        };
+        queries.unshift(newQuery);
+        showToast("Success", `Support request submitted under ${ticketId}.`, "success");
+      }
+
+      saveQueries(queries);
+      
+      // Reset form
+      document.getElementById("support-query-form").reset();
+      document.getElementById("form-task").disabled = true;
+      document.getElementById("dynamic-fields-container").classList.add("hidden");
+
+      updateStatsUI();
+
+      // Auto switch tabs
+      setTimeout(() => {
+        switchUserSubTab('track');
+      }, 500);
+    }
+
+    // ----------------------------------------------------
+    // ADMIN SUBTAB AND OFFLINE FORM CONTROLLER
+    // ----------------------------------------------------
+    function switchAdminSubTab(tab) {
+      currentAdminSubTab = tab;
+      
+      const queueTabBtn = document.getElementById("admin-subtab-queue");
+      const offlineTabBtn = document.getElementById("admin-subtab-offline");
+      const manageTabBtn = document.getElementById("admin-subtab-manage");
+      
+      const queuePanel = document.getElementById("admin-panel-queue");
+      const offlinePanel = document.getElementById("admin-panel-offline");
+      const managePanel = document.getElementById("admin-panel-manage");
+
+      // Reset tab button styling
+      queueTabBtn.className = "px-5 py-3 text-sm font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center gap-2 transition-all duration-150";
+      offlineTabBtn.className = "px-5 py-3 text-sm font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center gap-2 transition-all duration-150";
+      manageTabBtn.className = "px-5 py-3 text-sm font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center gap-2 transition-all duration-150";
+      
+      // Hide all panels
+      queuePanel.classList.add("hidden");
+      offlinePanel.classList.add("hidden");
+      managePanel.classList.add("hidden");
+
+      if (tab === "queue") {
+        queueTabBtn.className = "px-5 py-3 text-sm font-semibold border-b-2 border-indigo-500 text-indigo-400 flex items-center gap-2 transition-all duration-150";
+        queuePanel.classList.remove("hidden");
+        renderAdminTable();
+      } else if (tab === "offline") {
+        offlineTabBtn.className = "px-5 py-3 text-sm font-semibold border-b-2 border-indigo-500 text-indigo-400 flex items-center gap-2 transition-all duration-150";
+        offlinePanel.classList.remove("hidden");
+      } else if (tab === "manage") {
+        manageTabBtn.className = "px-5 py-3 text-sm font-semibold border-b-2 border-indigo-500 text-indigo-400 flex items-center gap-2 transition-all duration-150";
+        managePanel.classList.remove("hidden");
+        renderAdminsList();
+      }
+      lucide.createIcons();
+    }
+
+    function onAdminBrandChange() {
+      const brandVal = document.getElementById("admin-form-brand").value;
+      const taskSelect = document.getElementById("admin-form-task");
+      const brandWarning = document.getElementById("admin-brand-warning");
+      const dynamicFieldsContainer = document.getElementById("admin-dynamic-fields-container");
+
+      taskSelect.innerHTML = `<option value="" disabled selected>Select support type...</option>`;
+      dynamicFieldsContainer.classList.add("hidden");
+      
+      const foundMapping = SUPPORT_MAPPING.find(item => item.brand === brandVal);
+      if (!foundMapping) return;
+
+      const tasks = Object.keys(foundMapping.tasks);
+
+      if (tasks.length === 0) {
+        brandWarning.classList.remove("hidden");
+        taskSelect.disabled = true;
+      } else {
+        brandWarning.classList.add("hidden");
+        taskSelect.disabled = false;
+        tasks.forEach(taskName => {
+          taskSelect.innerHTML += `<option value="${taskName}">${taskName}</option>`;
+        });
+      }
+    }
+
+    function onAdminTaskChange() {
+      const brandVal = document.getElementById("admin-form-brand").value;
+      const taskVal = document.getElementById("admin-form-task").value;
+      const dynamicFieldsContainer = document.getElementById("admin-dynamic-fields-container");
+      const dynamicFieldsGrid = document.getElementById("admin-dynamic-fields-grid");
+
+      dynamicFieldsGrid.innerHTML = "";
+
+      const foundMapping = SUPPORT_MAPPING.find(item => item.brand === brandVal);
+      if (!foundMapping) return;
+
+      const fieldsSchema = foundMapping.tasks[taskVal];
+
+      if (!fieldsSchema || fieldsSchema.length === 0) {
+        dynamicFieldsContainer.classList.add("hidden");
+        return;
+      }
+
+      dynamicFieldsContainer.classList.remove("hidden");
+
+      fieldsSchema.forEach((schema, idx) => {
+        const fieldId = `admin-dyn-field-${idx}`;
+        const div = document.createElement("div");
+        div.className = "space-y-1.5";
+
+        if (schema.type === "file") {
+          div.className = "space-y-1.5 md:col-span-2";
+          div.innerHTML = `
+            <span class="block text-xs font-semibold text-slate-400 uppercase tracking-wider">${schema.label} (Required)</span>
+            <div class="relative group cursor-pointer border border-dashed border-slate-700 bg-slate-900/50 hover:bg-slate-900 rounded-xl p-5 text-center transition-all duration-150 flex flex-col items-center justify-center gap-2">
+              <input type="file" id="${fieldId}" required 
+                     class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
+                     onchange="handleFakeFileUpload('${fieldId}', '${schema.label}')">
+              <div class="w-10 h-10 rounded-lg bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 flex items-center justify-center group-hover:scale-105 transition-transform" id="file-icon-${fieldId}">
+                <i data-lucide="upload-cloud" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <p class="text-xs text-slate-200 font-semibold" id="file-text-primary-${fieldId}">Drag file here or click to upload</p>
+                <p class="text-[10px] text-slate-500 mt-0.5" id="file-text-secondary-${fieldId}">PNG, JPG, PDF or DOCX up to 5MB</p>
+              </div>
+            </div>
+          `;
+        } else {
+          div.innerHTML = `
+            <label for="${fieldId}" class="block text-xs font-semibold text-slate-400 uppercase tracking-wider">${schema.label}</label>
+            <input type="text" id="${fieldId}" required placeholder="Enter ${schema.label.toLowerCase()}..."
+                   class="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-3 text-sm text-slate-100 placeholder-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all">
+          `;
+        }
+        dynamicFieldsGrid.appendChild(div);
+      });
+
+      lucide.createIcons();
+    }
+
+    function saveAsDraft(formType) {
+      const prefix = formType === "admin" ? "admin-" : "";
+      
+      const brandEl = document.getElementById(`${prefix}form-brand`);
+      const taskEl = document.getElementById(`${prefix}form-task`);
+      
+      const brandVal = brandEl ? brandEl.value : "";
+      const taskVal = taskEl ? taskEl.value : "";
+      
+      if (!brandVal || !taskVal) {
+        showToast("Error", "Please select a Brand and Query Type before saving draft.", "error");
+        return;
+      }
+
+      const userName = document.getElementById(`${prefix}form-user-name`).value;
+      const userPhone = document.getElementById(`${prefix}form-user-phone`).value;
+      const description = document.getElementById(`${prefix}form-description`).value;
+      
+      const channel = formType === "admin" 
+        ? document.getElementById("admin-form-channel").value 
+        : "Web Portal";
+
+      // Extract dynamic requirements data (without validation)
+      const foundMapping = SUPPORT_MAPPING.find(item => item.brand === brandVal);
+      const fieldsSchema = (foundMapping && foundMapping.tasks[taskVal]) || [];
+      const requirementsData = {};
+      const filePreviews = {};
+
+      fieldsSchema.forEach((schema, idx) => {
+        const fieldId = `${prefix}dyn-field-${idx}`;
+        const inputEl = document.getElementById(fieldId);
+        if (inputEl) {
+          if (schema.type === "file") {
+            let restoredPreview = "";
+            if (editingTicketId) {
+              const queries = getQueries();
+              const ticket = queries.find(q => q.id === editingTicketId);
+              if (ticket && ticket.filePreviews) {
+                restoredPreview = ticket.filePreviews[schema.label] || "";
+              }
+            }
+            requirementsData[schema.label] = inputEl.files.length > 0 
+              ? inputEl.files[0].name 
+              : "";
+            
+            const currentPreview = inputEl.getAttribute("data-preview");
+            if (currentPreview) {
+              filePreviews[schema.label] = currentPreview;
+            } else if (restoredPreview) {
+              filePreviews[schema.label] = restoredPreview;
+            } else if (inputEl.files.length > 0) {
+              filePreviews[schema.label] = generateMockFilePreview(schema.label);
+            }
+          } else {
+            requirementsData[schema.label] = inputEl.value;
+          }
+        }
+      });
+
+      const queries = getQueries();
+      
+      if (editingTicketId) {
+        const ticketIdx = queries.findIndex(q => q.id === editingTicketId);
+        if (ticketIdx !== -1) {
+          queries[ticketIdx].brand = brandVal;
+          queries[ticketIdx].task = taskVal;
+          queries[ticketIdx].userName = userName;
+          queries[ticketIdx].userPhone = userPhone;
+          queries[ticketIdx].description = description;
+          queries[ticketIdx].channel = channel;
+          
+          const oldReqs = queries[ticketIdx].requirementsData || {};
+          const oldPreviews = queries[ticketIdx].filePreviews || {};
+
+          Object.keys(requirementsData).forEach(key => {
+            if (requirementsData[key] !== "") {
+              oldReqs[key] = requirementsData[key];
+            }
+          });
+          Object.keys(filePreviews).forEach(key => {
+            if (filePreviews[key] !== "") {
+              oldPreviews[key] = filePreviews[key];
+            }
+          });
+
+          queries[ticketIdx].requirementsData = oldReqs;
+          queries[ticketIdx].filePreviews = oldPreviews;
+          
+          showToast("Success", `Draft ${editingTicketId} updated successfully.`, "success");
+        } else {
+          showToast("Error", "Draft not found in database.", "error");
+        }
+      } else {
+        const ticketId = `TKT-${Date.now().toString().slice(-9)}`;
+        const newDraft = {
+          id: ticketId,
+          brand: brandVal,
+          task: taskVal,
+          userName,
+          userPhone,
+          description,
+          channel,
+          submittedAt: new Date().toISOString(),
+          status: "Draft",
+          requirementsData,
+          filePreviews
+        };
+        queries.unshift(newDraft);
+        showToast("Success", `Draft saved with ID ${ticketId}.`, "success");
+      }
+
+      saveQueries(queries);
+      cancelEditingDraft(formType);
+      
+      updateStatsUI();
+      renderUserQueries();
+      renderAdminTable();
+    }
+
+    function cancelEditingDraft(formType) {
+      editingTicketId = null;
+      
+      if (formType === "user" || !formType) {
+        const form = document.getElementById("support-query-form");
+        if (form) form.reset();
+        
+        const taskSelect = document.getElementById("form-task");
+        if (taskSelect) {
+          taskSelect.innerHTML = `<option value="" disabled selected>Select a brand first...</option>`;
+          taskSelect.disabled = true;
+        }
+        
+        const dynContainer = document.getElementById("dynamic-fields-container");
+        if (dynContainer) dynContainer.classList.add("hidden");
+        
+        const banner = document.getElementById("user-edit-draft-banner");
+        if (banner) banner.classList.add("hidden");
+      }
+      
+      if (formType === "admin" || !formType) {
+        const form = document.getElementById("admin-offline-form");
+        if (form) form.reset();
+        
+        const taskSelect = document.getElementById("admin-form-task");
+        if (taskSelect) {
+          taskSelect.innerHTML = `<option value="" disabled selected>Select a brand first...</option>`;
+          taskSelect.disabled = true;
+        }
+        
+        const dynContainer = document.getElementById("admin-dynamic-fields-container");
+        if (dynContainer) dynContainer.classList.add("hidden");
+        
+        const banner = document.getElementById("admin-edit-draft-banner");
+        if (banner) banner.classList.add("hidden");
+        
+        const title = document.getElementById("admin-form-title");
+        if (title) title.textContent = "Log New Offline Ticket";
+      }
+      
+      lucide.createIcons();
+    }
+
+    function handleAdminOfflineSubmit(event) {
+      event.preventDefault();
+
+      const brandVal = document.getElementById("admin-form-brand").value;
+      const taskVal = document.getElementById("admin-form-task").value;
+      const userName = document.getElementById("admin-form-user-name").value;
+      const userPhone = document.getElementById("admin-form-user-phone").value;
+      const description = document.getElementById("admin-form-description").value;
+      const channel = document.getElementById("admin-form-channel").value;
+      const status = document.getElementById("admin-form-status").value;
+
+      const foundMapping = SUPPORT_MAPPING.find(item => item.brand === brandVal);
+      const fieldsSchema = foundMapping.tasks[taskVal] || [];
+      const requirementsData = {};
+      const filePreviews = {};
+
+      fieldsSchema.forEach((schema, idx) => {
+        const fieldId = `admin-dyn-field-${idx}`;
+        const inputEl = document.getElementById(fieldId);
+        if (inputEl) {
+          if (schema.type === "file") {
+            let restoredName = "";
+            let restoredPreview = "";
+            if (editingTicketId) {
+              const queries = getQueries();
+              const ticket = queries.find(q => q.id === editingTicketId);
+              if (ticket) {
+                if (ticket.requirementsData) {
+                  restoredName = ticket.requirementsData[schema.label] || "";
+                }
+                if (ticket.filePreviews) {
+                  restoredPreview = ticket.filePreviews[schema.label] || "";
+                }
+              }
+            }
+            requirementsData[schema.label] = inputEl.files.length > 0 
+              ? inputEl.files[0].name 
+              : (restoredName || "uploaded_document.pdf");
+            
+            filePreviews[schema.label] = inputEl.getAttribute("data-preview") || restoredPreview || generateMockFilePreview(schema.label);
+          } else {
+            requirementsData[schema.label] = inputEl.value;
+          }
+        }
+      });
+
+      const queries = getQueries();
+      
+      if (editingTicketId) {
+        const ticketIdx = queries.findIndex(q => q.id === editingTicketId);
+        if (ticketIdx !== -1) {
+          queries[ticketIdx].brand = brandVal;
+          queries[ticketIdx].task = taskVal;
+          queries[ticketIdx].userName = userName;
+          queries[ticketIdx].userPhone = userPhone;
+          queries[ticketIdx].description = description;
+          queries[ticketIdx].channel = channel;
+          queries[ticketIdx].status = status;
+          queries[ticketIdx].requirementsData = requirementsData;
+          queries[ticketIdx].filePreviews = filePreviews;
+          
+          showToast("Success", `Offline Ticket ${editingTicketId} logged successfully.`, "success");
+        }
+        editingTicketId = null;
+        document.getElementById("admin-edit-draft-banner").classList.add("hidden");
+      } else {
+        const ticketId = `TKT-${Date.now().toString().slice(-9)}`;
+        const newQuery = {
+          id: ticketId,
+          brand: brandVal,
+          task: taskVal,
+          userName,
+          userPhone,
+          description,
+          submittedAt: new Date().toISOString(),
+          status: status,
+          requirementsData,
+          filePreviews,
+          channel: channel
+        };
+        queries.unshift(newQuery);
+        showToast("Success", `Offline ticket logged under ${ticketId}.`, "success");
+      }
+
+      saveQueries(queries);
+      document.getElementById("admin-offline-form").reset();
+      cancelEditingDraft("admin");
+
+      updateStatsUI();
+      switchAdminSubTab("queue");
+    }
+
+    function resumeDraft(role, ticketId) {
+      editingTicketId = ticketId;
+      const queries = getQueries();
+      const query = queries.find(q => q.id === ticketId);
+      if (!query) {
+        showToast("Error", "Ticket not found.", "error");
+        return;
+      }
+
+      const prefix = role === "admin" ? "admin-" : "";
+
+      if (role === "admin") {
+        switchRole("admin");
+        switchAdminSubTab("offline");
+        
+        document.getElementById("admin-edit-draft-banner").classList.remove("hidden");
+        document.getElementById("admin-editing-draft-id").textContent = ticketId;
+        document.getElementById("admin-form-title").textContent = `Resume & Log Draft: ${ticketId}`;
+      } else {
+        switchRole("user");
+        switchUserSubTab("new");
+        
+        document.getElementById("user-edit-draft-banner").classList.remove("hidden");
+        document.getElementById("user-editing-draft-id").textContent = ticketId;
+      }
+
+      const brandSelect = document.getElementById(`${prefix}form-brand`);
+      brandSelect.value = query.brand;
+      if (role === "admin") {
+        onAdminBrandChange();
+      } else {
+        onBrandChange();
+      }
+
+      const taskSelect = document.getElementById(`${prefix}form-task`);
+      taskSelect.value = query.task;
+      if (role === "admin") {
+        onAdminTaskChange();
+      } else {
+        onTaskChange();
+      }
+
+      document.getElementById(`${prefix}form-user-name`).value = query.userName || "";
+      document.getElementById(`${prefix}form-user-phone`).value = query.userPhone || "";
+      document.getElementById(`${prefix}form-description`).value = query.description || "";
+      
+      if (role === "admin") {
+        document.getElementById("admin-form-channel").value = query.channel || "WhatsApp";
+        document.getElementById("admin-form-status").value = query.status === "Draft" ? "Checking" : query.status;
+      }
+
+      const foundMapping = SUPPORT_MAPPING.find(item => item.brand === query.brand);
+      const fieldsSchema = (foundMapping && foundMapping.tasks[query.task]) || [];
+      
+      fieldsSchema.forEach((schema, idx) => {
+        const fieldId = `${prefix}dyn-field-${idx}`;
+        const inputEl = document.getElementById(fieldId);
+        const savedVal = query.requirementsData ? query.requirementsData[schema.label] : "";
+        
+        if (inputEl && savedVal) {
+          if (schema.type === "file") {
+            inputEl.removeAttribute("required");
+            const iconBox = document.getElementById(`file-icon-${fieldId}`);
+            const textPrimary = document.getElementById(`file-text-primary-${fieldId}`);
+            const textSecondary = document.getElementById(`file-text-secondary-${fieldId}`);
+            
+            if (iconBox && textPrimary && textSecondary) {
+              iconBox.className = "w-10 h-10 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center scale-105 transition-transform";
+              iconBox.innerHTML = `<i data-lucide="check" class="w-5 h-5"></i>`;
+              
+              textPrimary.textContent = savedVal;
+              textPrimary.className = "text-xs text-emerald-400 font-bold truncate max-w-xs";
+              
+              const previewUrl = (query.filePreviews && query.filePreviews[schema.label]) || generateMockFilePreview(schema.label);
+              textSecondary.className = "text-[10px] text-emerald-500/70 mt-0.5 z-20 relative flex flex-col items-center gap-1";
+              textSecondary.innerHTML = `
+                <span>Saved draft file attachment</span>
+                <div class="flex items-center gap-2 mt-0.5 z-20 relative">
+                  <button type="button" onclick="openLightbox('${schema.label.replace(/'/g, "\\'")}', '${savedVal.replace(/'/g, "\\'")}', '${query.id}')" class="text-[10px] text-indigo-400 hover:text-indigo-300 font-bold hover:underline flex items-center gap-0.5 pointer-events-auto">
+                    <i data-lucide="eye" class="w-3 h-3"></i>
+                    <span>Preview</span>
+                  </button>
+                  <span class="text-slate-700 text-[10px]">&bull;</span>
+                  <a href="${previewUrl}" download="${savedVal}" class="text-[10px] text-slate-400 hover:text-slate-300 font-medium hover:underline flex items-center gap-0.5 pointer-events-auto">
+                    <i data-lucide="download" class="w-3 h-3"></i>
+                    <span>Download</span>
+                  </a>
+                </div>
+              `;
+            }
+          } else {
+            inputEl.value = savedVal;
+          }
+        }
+      });
+
+      showToast("Draft Loaded", `Ticket ${ticketId} fields loaded back into the form.`, "success");
+      lucide.createIcons();
+    }
+
+    function deleteDraft(ticketId) {
+      if (confirm(`Are you sure you want to discard draft ${ticketId}?`)) {
+        const queries = getQueries();
+        const updated = queries.filter(q => q.id !== ticketId);
+        saveQueries(updated);
+        
+        showToast("Draft Discarded", `Draft ${ticketId} has been deleted.`, "info");
+        
+        updateStatsUI();
+        renderUserQueries();
+        renderAdminTable();
+      }
+    }
+
+    // ----------------------------------------------------
+    // USER PORTAL: TICKET LIST & STATUS STEPPER
+    // ----------------------------------------------------
+    function renderUserQueries() {
+      const container = document.getElementById("user-queries-list-container");
+      const emptyState = document.getElementById("user-queries-empty");
+      const countBadge = document.getElementById("user-queries-count");
+
+      container.innerHTML = "";
+      const queries = getQueries();
+      countBadge.textContent = queries.length;
+
+      if (queries.length === 0) {
+        emptyState.classList.remove("hidden");
+        container.classList.add("hidden");
+        return;
+      }
+
+      emptyState.classList.add("hidden");
+      container.classList.remove("hidden");
+
+      queries.forEach(query => {
+        const div = document.createElement("div");
+        div.className = "bg-brandDarker/60 backdrop-blur-md border border-slate-800/80 rounded-2xl p-5 md:p-6 shadow-lg space-y-5 transition-all hover:border-slate-700/60";
+
+        // Formatted timestamp
+        const timeFormatted = new Date(query.submittedAt).toLocaleString('en-IN', {
+          day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
+        });
+
+        // Generate visual status stepper or draft warning
+        let stepperHtml = "";
+        let actionButtonsHtml = "";
+
+        if (query.status === "Draft") {
+          div.className = "bg-amber-950/10 border border-amber-900/40 rounded-2xl p-5 md:p-6 shadow-lg space-y-5 transition-all hover:border-amber-800/60";
+          stepperHtml = `
+            <div class="flex items-center gap-3 p-3 bg-amber-500/5 border border-amber-500/10 rounded-xl text-xs text-amber-400">
+              <i data-lucide="info" class="w-4 h-4 flex-shrink-0"></i>
+              <span><strong>Draft Status:</strong> This query is saved as a draft. It is not submitted to the support team yet. Please complete it.</span>
+            </div>
+          `;
+          actionButtonsHtml = `
+            <div class="flex justify-end gap-2 pt-2 border-t border-slate-800/30">
+              <button onclick="deleteDraft('${query.id}')" class="px-3.5 py-2 text-xs font-semibold text-red-400 hover:text-red-300 hover:bg-red-500/10 rounded-xl border border-red-500/20 transition-all flex items-center gap-1.5">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                <span>Discard Draft</span>
+              </button>
+              <button onclick="resumeDraft('user', '${query.id}')" class="px-4 py-2 text-xs font-semibold text-amber-400 bg-amber-500/10 border border-amber-500/20 hover:bg-amber-500/20 rounded-xl transition-all flex items-center gap-1.5">
+                <i data-lucide="file-edit" class="w-3.5 h-3.5"></i>
+                <span>Resume Draft</span>
+              </button>
+            </div>
+          `;
+        } else {
+          stepperHtml = `
+            <div class="pt-2">
+              ${generateStatusStepper(query.status)}
+            </div>
+          `;
+        }
+
+        // Display requirements details if any
+        let reqsBadgeHtml = "";
+        const reqKeys = query.requirementsData ? Object.keys(query.requirementsData) : [];
+        if (reqKeys.length > 0) {
+          reqsBadgeHtml = `<div class="mt-4 flex flex-wrap gap-2.5 items-center">
+            <span class="text-[10px] text-slate-500 font-bold uppercase tracking-wider block w-full sm:w-auto">Verification details:</span>
+          `;
+          reqKeys.forEach(key => {
+            const val = query.requirementsData[key];
+            if (val) {
+              const isFile = val.endsWith('.png') || val.endsWith('.jpg') || val.endsWith('.jpeg') || val.endsWith('.pdf') || val.endsWith('.docx') || val.endsWith('.xlsx') || val.endsWith('.gif') || val.endsWith('.webp') || val.endsWith('.svg');
+              if (isFile) {
+                const previewUrl = (query.filePreviews && query.filePreviews[key]) || generateMockFilePreview(key);
+                reqsBadgeHtml += `
+                  <div class="inline-flex flex-col gap-1 p-2.5 bg-slate-900 border border-slate-800 rounded-xl text-indigo-300 min-w-[200px]">
+                    <div class="flex items-center gap-1.5 text-xs font-semibold">
+                      <i data-lucide="paperclip" class="w-3.5 h-3.5 text-indigo-400"></i>
+                      <strong>${key}:</strong>
+                    </div>
+                    <span class="text-xs text-slate-300 truncate mt-0.5" title="${val}">${val}</span>
+                    <div class="flex items-center gap-2 mt-1.5 border-t border-slate-800/80 pt-1.5">
+                      <button onclick="openLightbox('${key.replace(/'/g, "\\'")}', '${val.replace(/'/g, "\\'")}', '${query.id}')" class="text-[10px] text-indigo-400 hover:text-indigo-300 font-bold hover:underline flex items-center gap-0.5">
+                        <i data-lucide="eye" class="w-3 h-3"></i>
+                        <span>Preview</span>
+                      </button>
+                      <span class="text-slate-700 text-[10px]">&bull;</span>
+                      <a href="${previewUrl}" download="${val}" class="text-[10px] text-slate-400 hover:text-slate-300 font-medium hover:underline flex items-center gap-0.5">
+                        <i data-lucide="download" class="w-3 h-3"></i>
+                        <span>Download</span>
+                      </a>
+                    </div>
+                  </div>
+                `;
+              } else {
+                reqsBadgeHtml += `
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs bg-slate-900 border border-slate-800 rounded-lg text-indigo-300 font-medium">
+                    <i data-lucide="file-input" class="w-3.5 h-3.5 text-indigo-400"></i>
+                    <strong>${key}:</strong> ${val}
+                  </span>
+                `;
+              }
+            }
+          });
+          reqsBadgeHtml += `</div>`;
+        }
+
+        div.innerHTML = `
+          <!-- Header detail -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800/50 pb-4">
+            <div class="flex items-center gap-3">
+              <span class="text-xs font-bold text-indigo-400 px-2.5 py-1 bg-indigo-500/10 border border-indigo-500/20 rounded-full">
+                ${query.id}
+              </span>
+              <h3 class="text-md font-bold text-white">${query.brand} &bull; ${query.task}</h3>
+            </div>
+            <span class="text-xs text-slate-500 font-medium">${timeFormatted}</span>
+          </div>
+
+          <!-- Description -->
+          <div class="space-y-1.5">
+            <span class="block text-[10px] text-slate-500 font-bold uppercase tracking-wider">Problem Statement</span>
+            <p class="text-slate-300 text-sm leading-relaxed">${query.description}</p>
+            ${reqsBadgeHtml}
+          </div>
+
+          <!-- Progress Stepper -->
+          ${stepperHtml}
+
+          <!-- Action buttons for Draft -->
+          ${actionButtonsHtml}
+        `;
+        
+        container.appendChild(div);
+      });
+
+      lucide.createIcons();
+    }
+
+    // Helper for visual step progression rendering
+    function generateStatusStepper(currentStatus) {
+      // 3 Steps: Checking -> Shared with Tech/Ops Team -> Completed
+      const steps = [
+        { label: "Checking", icon: "search", color: "text-amber-400", bg: "bg-amber-500" },
+        { 
+          label: currentStatus.startsWith("Shared") ? currentStatus : "Under Review", 
+          icon: "users", 
+          color: "text-indigo-400", 
+          bg: "bg-indigo-500" 
+        },
+        { label: "Completed", icon: "check-circle", color: "text-emerald-400", bg: "bg-emerald-500" }
+      ];
+
+      // Identify active index
+      let activeIndex = 0; // 0 = Checking
+      if (currentStatus.startsWith("Shared")) activeIndex = 1;
+      if (currentStatus === "Completed") activeIndex = 2;
+
+      let stepsHtml = `<div class="relative flex items-center justify-between w-full max-w-4xl mx-auto pt-6 pb-2">`;
+      
+      // Center connector line
+      stepsHtml += `
+        <div class="absolute left-0 right-0 top-10 h-0.5 bg-slate-800 z-0"></div>
+        <div class="absolute left-0 top-10 h-0.5 bg-gradient-to-r from-indigo-500 to-emerald-500 z-0 transition-all duration-300" style="width: ${activeIndex === 0 ? '10%' : activeIndex === 1 ? '50%' : '100%'}"></div>
+      `;
+
+      steps.forEach((step, idx) => {
+        const isCompleted = idx < activeIndex;
+        const isActive = idx === activeIndex;
+        
+        let ringClass = "border-slate-800 bg-slate-900 text-slate-500";
+        let textClass = "text-slate-500";
+        
+        if (isCompleted) {
+          ringClass = "border-indigo-500 bg-indigo-500 text-white shadow-lg shadow-indigo-500/10";
+          textClass = "text-indigo-400 font-semibold";
+        } else if (isActive) {
+          ringClass = `${step.bg} text-slate-950 border-transparent font-bold ring-4 ring-indigo-500/10 shadow-lg`;
+          textClass = `${step.color} font-bold`;
+        }
+
+        stepsHtml += `
+          <div class="flex flex-col items-center z-10 relative">
+            <div class="w-10 h-10 rounded-full border-2 ${ringClass} flex items-center justify-center text-xs transition-all duration-300">
+              <i data-lucide="${isCompleted ? 'check' : step.icon}" class="w-4.5 h-4.5"></i>
+            </div>
+            <span class="text-[11px] uppercase tracking-wider mt-2.5 ${textClass}">${step.label}</span>
+          </div>
+        `;
+      });
+
+      stepsHtml += `</div>`;
+      return stepsHtml;
+    }
+
+    // ----------------------------------------------------
+    // ADMIN PORTAL: TICKET QUEUE LISTING
+    // ----------------------------------------------------
+    function renderAdminTable() {
+      const tbody = document.getElementById("admin-table-body");
+      const emptyState = document.getElementById("admin-table-empty");
+      const table = document.getElementById("admin-table");
+
+      tbody.innerHTML = "";
+      const queries = getQueries();
+
+      // Update badge count
+      const activeQueue = queries.filter(q => q.status !== "Draft" && q.status !== "Completed");
+      const badgeEl = document.getElementById("admin-queue-badge-count");
+      if (badgeEl) {
+        badgeEl.textContent = activeQueue.length;
+      }
+
+      // Filter based on currentAdminFilter
+      const filtered = queries.filter(q => {
+        if (currentAdminFilter === "all") return true;
+        if (currentAdminFilter === "Checking" && q.status === "Checking") return true;
+        if (currentAdminFilter === "Shared with Tech Team" && q.status === "Shared with Tech Team") return true;
+        if (currentAdminFilter === "Shared with Ops Team" && q.status === "Shared font Ops Team") return true; // match label
+        if (currentAdminFilter === "Shared with Ops Team" && q.status === "Shared with Ops Team") return true;
+        if (currentAdminFilter === "Completed" && q.status === "Completed") return true;
+        if (currentAdminFilter === "Draft" && q.status === "Draft") return true;
+        return false;
+      });
+
+      document.getElementById("admin-queue-count").textContent = filtered.length;
+
+      if (filtered.length === 0) {
+        table.classList.add("hidden");
+        emptyState.classList.remove("hidden");
+        return;
+      }
+
+      table.classList.remove("hidden");
+      emptyState.classList.add("hidden");
+
+      filtered.forEach(query => {
+        const tr = document.createElement("tr");
+        tr.className = "hover:bg-slate-900/50 transition-colors duration-100 border-b border-slate-800/40";
+        
+        // Status Badge Style
+        let statusBadge = "";
+        if (query.status === "Checking") {
+          statusBadge = `<span class="px-2.5 py-1 text-xs font-semibold rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-400">Checking</span>`;
+        } else if (query.status === "Shared with Tech Team") {
+          statusBadge = `<span class="px-2.5 py-1 text-xs font-semibold rounded-full bg-indigo-500/10 border border-indigo-500/20 text-indigo-400">Tech Team</span>`;
+        } else if (query.status === "Shared with Ops Team") {
+          statusBadge = `<span class="px-2.5 py-1 text-xs font-semibold rounded-full bg-violet-500/10 border border-violet-500/20 text-violet-400">Ops Team</span>`;
+        } else if (query.status === "Completed") {
+          statusBadge = `<span class="px-2.5 py-1 text-xs font-semibold rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400">Completed</span>`;
+        } else if (query.status === "Draft") {
+          statusBadge = `<span class="px-2.5 py-1 text-xs font-semibold rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-500">Draft</span>`;
+        }
+
+        const dateStr = new Date(query.submittedAt).toLocaleDateString('en-IN', {
+          day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit'
+        });
+
+        // Determine attachments column html
+        let attachmentsHtml = "";
+        const reqKeys = query.requirementsData ? Object.keys(query.requirementsData) : [];
+        let fileCount = 0;
+        reqKeys.forEach(key => {
+          const val = query.requirementsData[key];
+          if (val) {
+            const isFile = val.endsWith('.png') || val.endsWith('.jpg') || val.endsWith('.jpeg') || val.endsWith('.pdf') || val.endsWith('.docx') || val.endsWith('.xlsx') || val.endsWith('.gif') || val.endsWith('.webp') || val.endsWith('.svg');
+            if (isFile) {
+              fileCount++;
+              const previewUrl = (query.filePreviews && query.filePreviews[key]) || generateMockFilePreview(key);
+              attachmentsHtml += `
+                <div class="flex flex-col gap-0.5 mb-2 last:mb-0">
+                  <span class="text-[10px] text-slate-400 font-semibold truncate max-w-[150px] block" title="${key}: ${val}">${key}: ${val}</span>
+                  <div class="flex items-center gap-1.5">
+                    <button onclick="openLightbox('${key.replace(/'/g, "\\'")}', '${val.replace(/'/g, "\\'")}', '${query.id}')" class="text-[10px] text-indigo-400 hover:text-indigo-300 font-bold hover:underline flex items-center gap-0.5">
+                      <i data-lucide="eye" class="w-3 h-3"></i>
+                      <span>Preview</span>
+                    </button>
+                    <span class="text-slate-700 text-[10px]">&bull;</span>
+                    <a href="${previewUrl}" download="${val}" class="text-[10px] text-slate-400 hover:text-slate-300 font-medium hover:underline flex items-center gap-0.5">
+                      <i data-lucide="download" class="w-3 h-3"></i>
+                      <span>Download</span>
+                    </a>
+                  </div>
+                </div>
+              `;
+            }
+          }
+        });
+        if (fileCount === 0) {
+          attachmentsHtml = `<span class="text-xs text-slate-600 italic">None</span>`;
+        }
+
+        // Determine action buttons
+        let actionsHtml = "";
+        if (query.status === "Draft") {
+          actionsHtml = `
+            <div class="flex justify-end gap-1.5">
+              <button onclick="deleteDraft('${query.id}')" class="px-2 py-1.5 text-xs font-semibold text-red-400 hover:text-red-300 hover:bg-red-500/10 border border-red-500/20 rounded-lg transition-colors">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              </button>
+              <button onclick="resumeDraft('admin', '${query.id}')" class="px-3.5 py-1.5 text-xs font-semibold text-amber-400 bg-amber-500/5 hover:bg-amber-500/10 border border-amber-500/10 rounded-lg hover:text-amber-300 transition-colors">
+                Resume Draft
+              </button>
+            </div>
+          `;
+        } else {
+          actionsHtml = `
+            <button onclick="openAdminModal('${query.id}')" class="px-3.5 py-1.5 text-xs font-semibold text-indigo-400 bg-indigo-500/5 hover:bg-indigo-500/10 border border-indigo-500/10 rounded-lg hover:text-indigo-300 transition-colors">
+              Inspect & Route
+            </button>
+          `;
+        }
+
+        tr.innerHTML = `
+          <td class="p-4 font-semibold text-slate-400">${query.id}</td>
+          <td class="p-4 font-bold text-white">${query.brand}</td>
+          <td class="p-4 font-medium text-slate-200">${query.task}</td>
+          <td class="p-4">
+            <div class="flex flex-col">
+              <span class="font-bold text-white text-xs">${query.userName}</span>
+              <span class="text-[10px] text-slate-500 mt-0.5">${query.userPhone}</span>
+              <span class="inline-flex items-center gap-1 mt-1 text-[9px] font-bold text-indigo-400 uppercase tracking-wider">
+                <i data-lucide="${query.channel === 'WhatsApp' ? 'message-circle' : query.channel === 'Slack' ? 'slack' : 'globe'}" class="w-3 h-3 text-indigo-400"></i>
+                ${query.channel || 'Web Portal'}
+              </span>
+            </div>
+          </td>
+          <td class="p-4">${attachmentsHtml}</td>
+          <td class="p-4 text-xs text-slate-400">${dateStr}</td>
+          <td class="p-4">${statusBadge}</td>
+          <td class="p-4 text-right">${actionsHtml}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      lucide.createIcons();
+    }
+
+    function filterAdminTable(status) {
+      currentAdminFilter = status;
+      
+      // Update toggle button active styling
+      const filters = ["all", "Checking", "Shared with Tech Team", "Shared with Ops Team", "Completed", "Draft"];
+      const ids = {
+        "all": "admin-filter-all",
+        "Checking": "admin-filter-Checking",
+        "Shared with Tech Team": "admin-filter-tech",
+        "Shared with Ops Team": "admin-filter-ops",
+        "Completed": "admin-filter-Completed",
+        "Draft": "admin-filter-Draft"
+      };
+
+      filters.forEach(f => {
+        const btn = document.getElementById(ids[f]);
+        if (btn) {
+          if (f === status) {
+            btn.className = "px-3 py-1.5 text-xs font-semibold rounded-lg bg-indigo-500 text-white transition-colors shadow-sm";
+          } else {
+            btn.className = "px-3 py-1.5 text-xs font-semibold rounded-lg text-slate-400 hover:text-slate-200 transition-colors";
+          }
+        }
+      });
+
+      renderAdminTable();
+    }
+
+    // ----------------------------------------------------
+    // ADMIN ACTION MODAL CONTROLLERS
+    // ----------------------------------------------------
+    function openAdminModal(ticketId) {
+      const queries = getQueries();
+      const query = queries.find(q => q.id === ticketId);
+      if (!query) return;
+
+      activeModalTicketId = ticketId;
+
+      document.getElementById("modal-ticket-id").textContent = query.id;
+      document.getElementById("modal-brand").textContent = query.brand;
+      document.getElementById("modal-task").textContent = query.task;
+      document.getElementById("modal-user-name").textContent = query.userName;
+      document.getElementById("modal-user-phone").textContent = query.userPhone;
+      document.getElementById("modal-description").textContent = query.description;
+
+      // Populate Dynamic Requirements Info in modal
+      const reqContainer = document.getElementById("modal-requirements-container");
+      reqContainer.innerHTML = "";
+      
+      const reqKeys = Object.keys(query.requirementsData);
+      
+      if (reqKeys.length > 0) {
+        reqKeys.forEach(key => {
+          const val = query.requirementsData[key];
+          const isFile = val.endsWith('.png') || val.endsWith('.jpg') || val.endsWith('.jpeg') || val.endsWith('.pdf') || val.endsWith('.docx') || val.endsWith('.xlsx') || val.endsWith('.gif') || val.endsWith('.webp') || val.endsWith('.svg');
+          
+          let previewLinks = "";
+          if (isFile) {
+            const previewUrl = (query.filePreviews && query.filePreviews[key]) || generateMockFilePreview(key);
+            previewLinks = `
+              <div class="flex items-center gap-2 mt-1.5">
+                <button onclick="openLightbox('${key.replace(/'/g, "\\'")}', '${val.replace(/'/g, "\\'")}', '${ticketId}')" class="text-[10px] text-indigo-400 hover:text-indigo-300 font-bold hover:underline flex items-center gap-0.5">
+                  <i data-lucide="eye" class="w-3 h-3"></i>
+                  <span>Preview</span>
+                </button>
+                <span class="text-slate-700 text-[10px]">&bull;</span>
+                <a href="${previewUrl}" download="${val}" class="text-[10px] text-slate-400 hover:text-slate-300 font-medium hover:underline flex items-center gap-0.5">
+                  <i data-lucide="download" class="w-3 h-3"></i>
+                  <span>Download</span>
+                </a>
+              </div>
+            `;
+          }
+
+          const div = document.createElement("div");
+          div.className = "bg-slate-950/60 border border-slate-800 rounded-xl p-3.5 flex items-start gap-3";
+          div.innerHTML = `
+            <div class="w-8 h-8 rounded-lg bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 flex items-center justify-center flex-shrink-0">
+              <i data-lucide="${isFile ? 'paperclip' : 'file-text'}" class="w-4 h-4"></i>
+            </div>
+            <div class="flex-1 min-w-0">
+              <span class="block text-[10px] text-slate-500 font-bold uppercase tracking-wider">${key}</span>
+              <span class="block text-xs font-bold text-white truncate mt-0.5" title="${val}">${val}</span>
+              ${previewLinks}
+            </div>
+          `;
+          reqContainer.appendChild(div);
+        });
+      } else {
+        reqContainer.innerHTML = `
+          <div class="col-span-full py-4 text-center text-xs text-slate-500 italic">
+            No verification documents or field requirements mapped for this query type.
+          </div>
+        `;
+      }
+
+      // Check current radio option based on status
+      const radios = document.getElementsByName("modal-status-choice");
+      radios.forEach(radio => {
+        if (radio.value === query.status) {
+          radio.checked = true;
+        }
+      });
+
+      // Show Modal
+      const modal = document.getElementById("admin-modal");
+      const backdrop = document.getElementById("admin-modal-backdrop");
+      
+      modal.classList.remove("hidden");
+      backdrop.classList.remove("hidden");
+      setTimeout(() => {
+        backdrop.classList.replace("opacity-0", "opacity-100");
+        modal.classList.replace("scale-95", "scale-100");
+        modal.classList.replace("opacity-0", "opacity-100");
+      }, 50);
+
+      lucide.createIcons();
+    }
+
+    function closeAdminModal() {
+      const modal = document.getElementById("admin-modal");
+      const backdrop = document.getElementById("admin-modal-backdrop");
+
+      backdrop.classList.replace("opacity-100", "opacity-0");
+      modal.classList.replace("scale-100", "scale-95");
+      modal.classList.replace("opacity-100", "opacity-0");
+      
+      setTimeout(() => {
+        modal.classList.add("hidden");
+        backdrop.classList.add("hidden");
+        activeModalTicketId = null;
+      }, 200);
+    }
+
+    function saveAdminTicketStatus() {
+      if (!activeModalTicketId) return;
+
+      const radios = document.getElementsByName("modal-status-choice");
+      let selectedStatus = "Checking";
+      radios.forEach(r => {
+        if (r.checked) selectedStatus = r.value;
+      });
+
+      const queries = getQueries();
+      const idx = queries.findIndex(q => q.id === activeModalTicketId);
+      if (idx === -1) return;
+
+      // Update status
+      queries[idx].status = selectedStatus;
+      saveQueries(queries);
+
+      // Notify
+      updateStatsUI();
+      renderAdminTable();
+      showToast("Status Updated", `Support ticket ${activeModalTicketId} is now set to ${selectedStatus}.`, "success");
+      closeAdminModal();
+    }
+
+    // ----------------------------------------------------
+    // STATS & UTILS
+    // ----------------------------------------------------
+    function updateStatsUI() {
+      const queries = getQueries();
+      const checkingCount = queries.filter(q => q.status === "Checking").length;
+
+      // Update Admin badge count for items awaiting triage
+      const badge = document.getElementById("admin-badge-count");
+      if (checkingCount > 0) {
+        badge.classList.remove("hidden");
+        badge.textContent = checkingCount;
+      } else {
+        badge.classList.add("hidden");
+      }
+    }
+
+    function resetPortalDatabase() {
+      localStorage.removeItem("O2_SUPPORT_QUERIES");
+      updateStatsUI();
+      if (currentRole === "user") renderUserQueries();
+      else renderAdminTable();
+      showToast("Database Reset", "Re-seeded database with sample queries.", "info");
+    }
+
+    // Toast Notification System
+    function showToast(title, message, type = "info") {
+      const container = document.getElementById("toast-container");
+      const id = `toast-${Date.now()}`;
+      
+      const toast = document.createElement("div");
+      toast.id = id;
+      toast.className = "flex gap-3 bg-slate-900 border border-slate-800 rounded-xl p-4 shadow-2xl max-w-sm pointer-events-auto transform translate-y-2 opacity-0 transition-all duration-300";
+      
+      let icon = "info";
+      let iconColor = "text-indigo-400 bg-indigo-500/10 border-indigo-500/20";
+      if (type === "success") {
+        icon = "check-circle";
+        iconColor = "text-emerald-400 bg-emerald-500/10 border-emerald-500/20";
+      }
+
+      toast.innerHTML = `
+        <div class="w-8 h-8 rounded-lg border flex items-center justify-center flex-shrink-0 ${iconColor}">
+          <i data-lucide="${icon}" class="w-4.5 h-4.5"></i>
+        </div>
+        <div class="flex-1 min-w-0">
+          <h4 class="text-xs font-bold text-white">${title}</h4>
+          <p class="text-[11px] text-slate-400 leading-normal mt-0.5">${message}</p>
+        </div>
+        <button onclick="document.getElementById('${id}').remove()" class="text-slate-500 hover:text-slate-300">
+          <i data-lucide="x" class="w-3.5 h-3.5"></i>
+        </button>
+      `;
+
+      container.appendChild(toast);
+      lucide.createIcons();
+
+      // Animate In
+      setTimeout(() => {
+        toast.classList.replace("translate-y-2", "translate-y-0");
+        toast.classList.replace("opacity-0", "opacity-100");
+      }, 50);
+
+      // Auto Dismiss after 4s
+      setTimeout(() => {
+        toast.classList.replace("opacity-100", "opacity-0");
+        toast.classList.replace("translate-y-0", "translate-y-2");
+        setTimeout(() => toast.remove(), 300);
+      }, 4000);
+    }
+
+    // ----------------------------------------------------
+    // ADMIN AUTHENTICATION CONTROL
+    // ----------------------------------------------------
+    function openLoginModal() {
+      document.getElementById("login-modal-backdrop").classList.remove("hidden");
+      showLoginForm();
+    }
+
+    function closeLoginModal() {
+      document.getElementById("login-modal-backdrop").classList.add("hidden");
+      // Reset navigation state back to user portal since login was not completed
+      if (!currentAdminUser) {
+        switchRole("user");
+      }
+    }
+
+    function showLoginForm() {
+      document.getElementById("login-screen-form").classList.remove("hidden");
+      document.getElementById("login-screen-forgot").classList.add("hidden");
+      document.getElementById("login-screen-otp").classList.add("hidden");
+      document.getElementById("login-screen-reset").classList.add("hidden");
+      document.getElementById("admin-login-form-el").reset();
+    }
+
+    function showForgotPasswordForm() {
+      document.getElementById("login-screen-form").classList.add("hidden");
+      document.getElementById("login-screen-forgot").classList.remove("hidden");
+      document.getElementById("login-screen-otp").classList.add("hidden");
+      document.getElementById("login-screen-reset").classList.add("hidden");
+      document.getElementById("admin-forgot-form-el").reset();
+    }
+
+    function showOTPForm(phone) {
+      document.getElementById("login-screen-form").classList.add("hidden");
+      document.getElementById("login-screen-forgot").classList.add("hidden");
+      document.getElementById("login-screen-otp").classList.remove("hidden");
+      document.getElementById("login-screen-reset").classList.add("hidden");
+      document.getElementById("admin-otp-form-el").reset();
+
+      // Mask phone (show last 4 digits)
+      const masked = "******" + phone.slice(-4);
+      document.getElementById("forgot-masked-phone").textContent = masked;
+    }
+
+    function showResetPasswordForm() {
+      document.getElementById("login-screen-form").classList.add("hidden");
+      document.getElementById("login-screen-forgot").classList.add("hidden");
+      document.getElementById("login-screen-otp").classList.add("hidden");
+      document.getElementById("login-screen-reset").classList.remove("hidden");
+      document.getElementById("admin-reset-form-el").reset();
+    }
+
+    function submitAdminLogin(event) {
+      event.preventDefault();
+      const usernameInput = document.getElementById("login-username").value.trim().toLowerCase();
+      const passwordInput = document.getElementById("login-password").value;
+
+      const admins = getAdmins();
+      const matched = admins.find(a => a.username.toLowerCase() === usernameInput && a.password === passwordInput);
+
+      if (matched) {
+        currentAdminUser = matched;
+        sessionStorage.setItem("O2_ADMIN_USER", JSON.stringify(matched));
+        
+        // Update header username
+        const userDisplay = document.getElementById("admin-user-display");
+        if (userDisplay) {
+          userDisplay.textContent = matched.username;
+        }
+        
+        // Show/hide manage tab
+        const manageTabBtn = document.getElementById("admin-subtab-manage");
+        if (manageTabBtn) {
+          if (matched.role === "owner") {
+            manageTabBtn.classList.remove("hidden");
+          } else {
+            manageTabBtn.classList.add("hidden");
+          }
+        }
+
+        document.getElementById("login-modal-backdrop").classList.add("hidden");
+        showToast("Login Success", `Welcome back, ${matched.username}! (${matched.role})`, "success");
+        
+        // Actually move to admin portal
+        switchRole("admin");
+      } else {
+        showToast("Authentication Failed", "Invalid username or password. Please try again.", "error");
+      }
+    }
+
+    function logoutAdmin() {
+      currentAdminUser = null;
+      sessionStorage.removeItem("O2_ADMIN_USER");
+      showToast("Signed Out", "You have logged out of the admin panel.", "info");
+      
+      // Hide the admin management tab just in case
+      const manageTabBtn = document.getElementById("admin-subtab-manage");
+      if (manageTabBtn) {
+        manageTabBtn.classList.add("hidden");
+      }
+
+      switchRole("user");
+    }
+
+    // Forgot Password Flow
+    function requestPasswordOTP(event) {
+      event.preventDefault();
+      const usernameInput = document.getElementById("forgot-username").value.trim().toLowerCase();
+      const admins = getAdmins();
+      const matched = admins.find(a => a.username.toLowerCase() === usernameInput);
+
+      if (matched) {
+        activeResetUsername = matched.username;
+        // Generate random 4 digit code
+        const code = Math.floor(1000 + Math.random() * 9000).toString();
+        activeResetOTPCode = code;
+
+        // Show SMS Code Alert
+        setTimeout(() => {
+          showToast("MOCK SMS INCOMING", `OTP reset code for ${matched.username} is ${code}`, "success");
+        }, 800);
+
+        showOTPForm(matched.phone);
+      } else {
+        showToast("Error", "Username not registered in database.", "error");
+      }
+    }
+
+    function verifyPasswordOTP(event) {
+      event.preventDefault();
+      const enteredCode = document.getElementById("forgot-otp").value.trim();
+
+      if (enteredCode === activeResetOTPCode) {
+        showToast("Verification Successful", "Reset code matched. Enter your new password.", "success");
+        showResetPasswordForm();
+      } else {
+        showToast("Verification Failed", "Incorrect OTP. Please check the code.", "error");
+      }
+    }
+
+    function saveNewPassword(event) {
+      event.preventDefault();
+      const newPass = document.getElementById("forgot-new-pass").value;
+
+      const admins = getAdmins();
+      const index = admins.findIndex(a => a.username.toLowerCase() === activeResetUsername.toLowerCase());
+
+      if (index !== -1) {
+        admins[index].password = newPass;
+        saveAdmins(admins);
+
+        // Auto log-in
+        currentAdminUser = admins[index];
+        sessionStorage.setItem("O2_ADMIN_USER", JSON.stringify(admins[index]));
+
+        const userDisplay = document.getElementById("admin-user-display");
+        if (userDisplay) {
+          userDisplay.textContent = currentAdminUser.username;
+        }
+        
+        const manageTabBtn = document.getElementById("admin-subtab-manage");
+        if (manageTabBtn) {
+          if (currentAdminUser.role === "owner") {
+            manageTabBtn.classList.remove("hidden");
+          } else {
+            manageTabBtn.classList.add("hidden");
+          }
+        }
+
+        document.getElementById("login-modal-backdrop").classList.add("hidden");
+        showToast("Password Reset Success", "Your password has been changed. Logged in successfully.", "success");
+        switchRole("admin");
+      } else {
+        showToast("Error", "Failed to update password. Try again.", "error");
+      }
+    }
+
+    // ----------------------------------------------------
+    // OWNER ADMIN MANAGEMENT PORTAL
+    // ----------------------------------------------------
+    function renderAdminsList() {
+      const tbody = document.getElementById("admins-list-tbody");
+      if (!tbody) return;
+      tbody.innerHTML = "";
+
+      const admins = getAdmins();
+      admins.forEach(admin => {
+        const tr = document.createElement("tr");
+        tr.className = "hover:bg-slate-900/50 transition-colors duration-100 border-b border-slate-800/40";
+        
+        // Cannot delete owners or current user
+        let actionBtn = "";
+        if (admin.role !== "owner" && (!currentAdminUser || currentAdminUser.username !== admin.username)) {
+          actionBtn = `
+            <button onclick="deleteAdmin('${admin.username}')" class="px-2.5 py-1.5 text-xs font-semibold text-red-400 hover:text-red-300 hover:bg-red-500/10 border border-red-500/20 rounded-lg transition-colors flex items-center gap-1 ml-auto">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              <span>Delete</span>
+            </button>
+          `;
+        } else {
+          actionBtn = `<span class="text-xs text-slate-500 font-semibold italic">System Locked</span>`;
+        }
+
+        tr.innerHTML = `
+          <td class="p-4 font-bold text-white">${admin.username}</td>
+          <td class="p-4">
+            <span class="px-2 py-0.5 text-xs font-bold rounded-md uppercase tracking-wide ${admin.role === 'owner' ? 'bg-amber-500/10 border border-amber-500/20 text-amber-400' : 'bg-indigo-500/10 border border-indigo-500/20 text-indigo-400'}">
+              ${admin.role}
+            </span>
+          </td>
+          <td class="p-4 text-xs font-semibold text-slate-300">${admin.phone}</td>
+          <td class="p-4 text-right flex justify-end">${actionBtn}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+      lucide.createIcons();
+    }
+
+    function handleCreateAdmin(event) {
+      event.preventDefault();
+      const usernameInput = document.getElementById("new-admin-username").value.trim().toLowerCase();
+      const passwordInput = document.getElementById("new-admin-password").value;
+      const phoneInput = document.getElementById("new-admin-phone").value.trim();
+
+      const admins = getAdmins();
+      const exists = admins.some(a => a.username.toLowerCase() === usernameInput);
+
+      if (exists) {
+        showToast("Registration Error", "Username already taken.", "error");
+        return;
+      }
+
+      admins.push({
+        username: usernameInput,
+        password: passwordInput,
+        role: "admin",
+        phone: phoneInput
+      });
+
+      saveAdmins(admins);
+      renderAdminsList();
+      document.getElementById("owner-add-admin-form").reset();
+      showToast("Account Created", `Admin executive ${usernameInput} has been added.`, "success");
+    }
+
+    function deleteAdmin(username) {
+      if (confirm(`Are you sure you want to revoke admin privileges for ${username}?`)) {
+        let admins = getAdmins();
+        admins = admins.filter(a => a.username.toLowerCase() !== username.toLowerCase());
+        saveAdmins(admins);
+        renderAdminsList();
+        showToast("Access Revoked", `Admin account ${username} deleted.`, "info");
+      }
+    }
+
+    // ----------------------------------------------------
+    // LIGHTBOX PREVIEW SYSTEM
+    // ----------------------------------------------------
+    function openLightbox(label, filename, ticketId) {
+      const queries = getQueries();
+      const query = queries.find(q => q.id === ticketId);
+      let src = "";
+      if (query && query.filePreviews && query.filePreviews[label]) {
+        src = query.filePreviews[label];
+      } else {
+        src = generateMockFilePreview(label);
+      }
+
+      document.getElementById("lightbox-title").textContent = label + " Preview";
+      document.getElementById("lightbox-filename").textContent = filename;
+      
+      const img = document.getElementById("lightbox-img");
+      img.src = src;
+
+      const downloadLink = document.getElementById("lightbox-download");
+      downloadLink.href = src;
+      downloadLink.download = filename;
+
+      document.getElementById("lightbox-backdrop").classList.remove("hidden");
+      lucide.createIcons();
+    }
+
+    function closeLightbox() {
+      document.getElementById("lightbox-backdrop").classList.add("hidden");
+    }
+
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        closeLightbox();
+      }
+    });
+  </script>
+</body>
+</html>
